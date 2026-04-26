@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>咖啡磨豆器选品决策报告</title>
+<meta name="description" content="面向新卖家的咖啡磨豆器产品方向判断、竞品拆解、参数筛选与供应链避坑决策工具">
+<style>
+:root {
+  --coffee-900:#1a0e0a;--coffee-800:#2c1810;--coffee-700:#3e2218;--coffee-600:#5c3a28;
+  --coffee-500:#7a5240;--coffee-400:#a07860;--coffee-300:#c4a882;--coffee-200:#dcc8a0;
+  --coffee-100:#f0e6d2;--coffee-50:#faf6ee;--cream:#fdf8f0;
+  --green-500:#2d8a4e;--green-100:#e6f4ea;--blue-500:#2563eb;--blue-100:#dbeafe;
+  --red-500:#dc2626;--red-100:#fee2e2;--orange-500:#ea580c;--orange-100:#fff7ed;
+  --yellow-500:#ca8a04;
+  --gray-50:#fafafa;--gray-100:#f5f5f5;--gray-200:#e5e5e5;--gray-300:#d4d4d4;
+  --gray-400:#a3a3a3;--gray-500:#737373;--gray-600:#525252;--gray-700:#404040;--gray-800:#262626;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06);--shadow-md:0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 24px rgba(0,0,0,.12);--radius:12px;--radius-sm:8px;--transition:.25s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;background:var(--cream);color:var(--coffee-800);line-height:1.7;min-height:100vh;}
+.container{max-width:1280px;margin:0 auto;padding:0 24px;}
+section{padding:48px 0;border-bottom:1px solid var(--coffee-200);}
+section:last-of-type{border-bottom:none;}
+h1{font-size:2.2rem;font-weight:800;color:var(--coffee-900);}
+h2{font-size:1.5rem;font-weight:700;color:var(--coffee-800);margin-bottom:20px;padding-bottom:10px;border-bottom:3px solid var(--coffee-300);display:inline-block;}
+h3{font-size:1.15rem;font-weight:600;color:var(--coffee-700);margin:16px 0 8px;}
+p,li{color:var(--gray-700);}
+a{color:var(--blue-500);text-decoration:none;}
+.top-nav{position:sticky;top:0;z-index:100;background:rgba(26,14,10,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--coffee-600);overflow:hidden;}
+.nav-inner{display:flex;align-items:center;overflow-x:auto;white-space:nowrap;}
+.nav-inner a{color:var(--coffee-200);font-size:.82rem;padding:14px 16px;transition:var(--transition);flex-shrink:0;border-bottom:2px solid transparent;}
+.nav-inner a:hover{color:#fff;background:var(--coffee-700);border-bottom-color:var(--coffee-300);}
+.nav-search-wrap{margin-left:auto;padding:8px 12px;flex-shrink:0;}
+.nav-search{background:var(--coffee-700);border:1px solid var(--coffee-500);border-radius:20px;color:#fff;padding:6px 14px;font-size:.82rem;width:180px;outline:none;}
+.nav-search::placeholder{color:var(--coffee-400);}
+.nav-search:focus{border-color:var(--coffee-300);width:240px;}
+.card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-md);border:1px solid var(--gray-200);transition:var(--transition);}
+.card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+.card-grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+.summary-card{text-align:center;}
+.summary-card .label{font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--gray-500);margin-bottom:6px;}
+.summary-card .value{font-size:1.15rem;font-weight:700;color:var(--coffee-800);}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;margin:2px 4px 2px 0;}
+.tag-green{background:var(--green-100);color:var(--green-500);}
+.tag-blue{background:var(--blue-100);color:var(--blue-500);}
+.tag-red{background:var(--red-100);color:var(--red-500);}
+.tag-orange{background:var(--orange-100);color:var(--orange-500);}
+.tag-gray{background:var(--gray-100);color:var(--gray-600);}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius);border:1px solid var(--gray-200);}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff;}
+th{background:var(--coffee-800);color:var(--coffee-100);padding:12px 14px;text-align:left;font-weight:600;position:sticky;top:0;cursor:pointer;white-space:nowrap;}
+th:hover{background:var(--coffee-700);}
+td{padding:10px 14px;border-bottom:1px solid var(--gray-100);vertical-align:top;}
+tr:hover td{background:var(--coffee-50);}
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center;}
+.filter-bar input,.filter-bar select{padding:8px 14px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);font-size:.85rem;background:#fff;}
+.filter-bar input:focus,.filter-bar select:focus{outline:none;border-color:var(--coffee-400);}
+.checklist-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--gray-100);}
+.checklist-item:last-child{border-bottom:none;}
+.checklist-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--coffee-600);flex-shrink:0;margin-top:2px;}
+.progress-bar{height:8px;background:var(--gray-200);border-radius:4px;overflow:hidden;margin:12px 0;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--coffee-500),var(--green-500));border-radius:4px;transition:width .4s ease;}
+.progress-text{font-size:.85rem;color:var(--gray-500);margin-bottom:4px;}
+.risk-card{background:#fff;border-left:4px solid var(--red-500);border-radius:var(--radius-sm);padding:16px 20px;margin-bottom:12px;box-shadow:var(--shadow-sm);}
+.risk-card .risk-title{font-weight:700;color:var(--red-500);margin-bottom:4px;font-size:.95rem;}
+.risk-card p{font-size:.88rem;}
+.alert{padding:16px 20px;border-radius:var(--radius-sm);margin:16px 0;font-size:.9rem;border:1px solid;}
+.alert-warn{background:#fffbeb;border-color:#fbbf24;color:#92400e;}
+.alert-danger{background:var(--red-100);border-color:#fca5a5;color:#991b1b;}
+.alert-info{background:var(--blue-100);border-color:#93c5fd;color:#1e40af;}
+.alert-ok{background:var(--green-100);border-color:#86efac;color:#166534;}
+details{margin:12px 0;}
+details>summary{cursor:pointer;font-weight:600;padding:14px 20px;background:var(--coffee-100);border-radius:var(--radius-sm);list-style:none;display:flex;align-items:center;gap:8px;transition:var(--transition);}
+details>summary:hover{background:var(--coffee-200);}
+details>summary::before{content:"▶";font-size:.7rem;transition:transform .2s;}
+details[open]>summary::before{transform:rotate(90deg);}
+details>.details-body{padding:16px 20px;background:#fff;border:1px solid var(--gray-200);border-radius:0 0 var(--radius-sm) var(--radius-sm);}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;border:none;cursor:pointer;transition:var(--transition);}
+.btn-primary{background:var(--coffee-700);color:#fff;}
+.btn-primary:hover{background:var(--coffee-600);}
+.btn-outline{background:transparent;color:var(--coffee-700);border:2px solid var(--coffee-300);}
+.btn-outline:hover{background:var(--coffee-100);}
+.hero{background:linear-gradient(135deg,var(--coffee-900) 0%,var(--coffee-700) 50%,var(--coffee-600) 100%);color:#fff;padding:60px 0 48px;text-align:center;}
+.hero h1{color:#fff;font-size:2.5rem;margin-bottom:12px;}
+.hero .subtitle{color:var(--coffee-200);font-size:1.05rem;max-width:700px;margin:0 auto;line-height:1.8;}
+.verdict-box{background:linear-gradient(135deg,var(--coffee-100),var(--cream));border:2px solid var(--coffee-300);border-radius:var(--radius);padding:32px;text-align:center;margin:24px 0;}
+.verdict-box .verdict-label{font-size:.8rem;text-transform:uppercase;letter-spacing:2px;color:var(--coffee-500);}
+.verdict-box .verdict-text{font-size:1.3rem;font-weight:700;color:var(--coffee-800);margin:12px 0;}
+.sp-card{background:#fff;border-radius:var(--radius);padding:20px;border:1px solid var(--gray-200);}
+.sp-card h4{color:var(--coffee-700);margin-bottom:8px;}
+.sp-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.sp-badge{font-size:.72rem;padding:2px 8px;border-radius:10px;}
+.sp-yes{background:var(--green-100);color:var(--green-500);}
+.sp-no{background:var(--gray-100);color:var(--gray-500);}
+.hidden{display:none!important;}
+#rawReportContent pre{white-space:pre-wrap;word-break:break-word;font-size:.82rem;line-height:1.6;background:var(--gray-50);padding:20px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);max-height:none;}
+@media(max-width:768px){
+  .hero h1{font-size:1.6rem;}.hero .subtitle{font-size:.9rem;}h2{font-size:1.25rem;}
+  .container{padding:0 16px;}section{padding:32px 0;}
+  .card-grid,.card-grid-3{grid-template-columns:1fr;}
+  .nav-search{width:120px;}.nav-search:focus{width:160px;}
+  .nav-inner a{padding:12px 10px;font-size:.75rem;}
+}
+@media print{.top-nav,.nav-search-wrap,.btn{display:none;}section{break-inside:avoid;}}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="top-nav" id="topNav">
+<div class="container nav-inner">
+  <a href="#overview">概览</a>
+  <a href="#recommendation">最终推荐</a>
+  <a href="#opportunity">机会评分</a>
+  <a href="#types">产品类型</a>
+  <a href="#needs">用户需求</a>
+  <a href="#params">关键参数</a>
+  <a href="#components">核心部件</a>
+  <a href="#competitors">竞品研究</a>
+  <a href="#product-def">产品定义</a>
+  <a href="#selling-points">卖点提炼</a>
+  <a href="#risks">避坑清单</a>
+  <a href="#supplier">供应商筛选</a>
+  <a href="#testing">样品测试</a>
+  <a href="#compliance">合规认证</a>
+  <a href="#raw-report">原始报告</a>
+  <div class="nav-search-wrap">
+    <input type="text" class="nav-search" id="globalSearch" placeholder="搜索关键词..." oninput="globalSearchFn(this.value)">
+  </div>
+</div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+<div class="container">
+  <h1>☕ 咖啡磨豆器选品决策报告</h1>
+  <p class="subtitle">面向新卖家的产品方向判断、竞品拆解、参数筛选与供应链避坑<br>基于全球市场数据、发烧友论坛深度分析与供应链实地调研</p>
+</div>
+</header>
+
+<!-- ===== SECTION: Overview Cards ===== -->
+<section id="overview">
+<div class="container">
+  <h2>📊 内容概览</h2>
+  <div class="card-grid" style="margin-top:8px;">
+    <div class="card summary-card" style="border-top:4px solid var(--green-500);">
+      <div class="label">最推荐方向</div>
+      <div class="value">高端64mm单剂量平刀磨豆机</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">带等离子防静电 · $299-$399</p>
+    </div>
+    <div class="card summary-card" style="border-top:4px solid var(--red-500);">
+      <div class="label">最不推荐方向</div>
+      <div class="value">$50以下刀片式 / 廉价陶瓷手摇</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">价格战红海 · 退货率极高</p>
+    </div>
+    <div class="card summary-card" style="border-top:4px solid var(--blue-500);">
+      <div class="label">推荐价格带</div>
+      <div class="value">$299 – $399</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">支撑品牌溢价与KOL营销</p>
+    </div>
+    <div class="card summary-card" style="border-top:4px solid var(--coffee-500);">
+      <div class="label">核心目标用户</div>
+      <div class="value">家用升级 · Prosumer · 发烧友</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">追求风味解析度的专业消费者</p>
+    </div>
+    <div class="card summary-card" style="border-top:4px solid var(--orange-500);">
+      <div class="label">核心卖点</div>
+      <div class="value">等离子防静电 · 零残粉 · BLDC静音</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">出厂即完美对刀 · 免工具快拆</p>
+    </div>
+    <div class="card summary-card" style="border-top:4px solid var(--yellow-500);">
+      <div class="label">结论置信度</div>
+      <div class="value" style="color:var(--green-500);">高 ✓</div>
+      <p style="font-size:0.82rem;color:var(--gray-500);margin-top:6px;">基于多源交叉验证 · 非厂商通稿</p>
+    </div>
+  </div>
+  <div class="alert alert-info" style="margin-top:20px;">
+    <strong>数据来源：</strong>全球咖啡产业链数据（38亿→67亿美元，CAGR 6.5%）、Reddit r/espresso r/pourover 论坛、权威评测（James Hoffmann、Lance Hedrick）、Amazon真实退货与差评数据。逻辑闭环完整，推论具备极强的市场实操价值。
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Final Recommendation ===== -->
+<section id="recommendation">
+<div class="container">
+  <h2>🏆 最终推荐</h2>
+  <div class="verdict-box">
+    <div class="verdict-label">最推荐产品方向</div>
+    <div class="verdict-text">带等离子防静电离子针的64mm单剂量平刀电动磨豆机</div>
+    <p style="color:var(--gray-600);max-width:700px;margin:0 auto;">精准踩中"家庭咖啡馆"体验升级红利。64mm平刀自带极客升级属性（可换SSP刀盘），高客单价支撑丰厚利润与站外KOL营销费用。</p>
+  </div>
+  <div class="card-grid-3" style="margin-top:24px;">
+    <div class="card">
+      <h3 style="color:var(--green-500);">✅ 最推荐做</h3>
+      <p><strong>64mm单剂量平刀电动磨豆机</strong></p>
+      <ul style="margin-top:8px;padding-left:20px;font-size:0.9rem;">
+        <li>面向家用升级用户、Prosumer、发烧友</li>
+        <li>定价 $299-$399，毛利丰厚</li>
+        <li>等离子防静电 + 零残粉 + BLDC静音</li>
+        <li>兼容SSP刀盘，社交货币极强</li>
+        <li>解决DF64品控差、静电、对刀痛点即可封神</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--blue-500);">🔄 备选方向</h3>
+      <p><strong>便携式电动锥刀磨豆机</strong> · $80-$150</p>
+      <ul style="margin-top:8px;padding-left:20px;font-size:0.9rem;">
+        <li>露营文化爆发，增速最快的长尾市场</li>
+        <li>体积小，FBA物流成本极低</li>
+        <li>华南供应链极度成熟（小微电机+锂电池+CNC刀盘）</li>
+        <li>新卖家入局的低风险切入点</li>
+      </ul>
+      <p style="margin-top:12px;"><strong>专注手冲静音平刀磨豆机</strong> · $150-$250</p>
+      <ul style="margin-top:8px;padding-left:20px;font-size:0.9rem;">
+        <li>Fellow Ode爆火证明垂直细分潜力巨大</li>
+        <li>BLDC极度静音 + 大尺寸平刀 + 等离子防静电</li>
+        <li>果断放弃意式，换取极致手冲分布</li>
+        <li>对Baratza Encore等老旧竞品降维打击</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--red-500);">🚫 坚决不做</h3>
+      <p><strong>$50以下刀片式砍豆机</strong></p>
+      <ul style="margin-top:8px;padding-left:20px;font-size:0.9rem;">
+        <li>体验极差，随机砍碎导致极高细粉率</li>
+        <li>深陷低价红海内卷</li>
+        <li>退货率极高</li>
+        <li>完全无法建立品牌心智</li>
+      </ul>
+      <p style="margin-top:12px;"><strong>百元以内廉价陶瓷芯手摇</strong></p>
+      <ul style="margin-top:8px;padding-left:20px;font-size:0.9rem;">
+        <li>同质化极度严重</li>
+        <li>被大卖家垄断</li>
+        <li>利润空间压缩至极限</li>
+        <li>技术路线已被淘汰（如Hario Skerton）</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-warn" style="margin-top:20px;">
+    <strong>⚠ 主要风险：</strong>供应链精密加工能力不足导致同心度偏差客诉；长途跨境物流导致刀盘偏斜；防静电离子针高温高湿失效。新卖家差异化突破口："出厂即完美（Ready out of the box）"心智。
+  </div>
+  <h3 style="margin-top:24px;">推荐产品核心配置</h3>
+  <div class="card" style="margin-top:12px;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      <span class="tag tag-green">64mm定制硬化高氮钢平刀</span>
+      <span class="tag tag-green">兼容SSP刀盘卡槽</span>
+      <span class="tag tag-green">大扭矩BLDC无刷电机</span>
+      <span class="tag tag-green">百万级双极等离子发生器</span>
+      <span class="tag tag-green">近垂直零死角出粉道</span>
+      <span class="tag tag-green">全金属航空铝压铸机身</span>
+      <span class="tag tag-green">高回弹硅胶气吹(Bellows)</span>
+      <span class="tag tag-green">大尺寸无级调节拨盘</span>
+      <span class="tag tag-green">磁吸直落式短粉道</span>
+      <span class="tag tag-green">快拆上刀盘不丢零点</span>
+      <span class="tag tag-green">阻力感应自动停机</span>
+      <span class="tag tag-green">防跳豆硅胶/金属盖</span>
+    </div>
+  </div>
+  <h3 style="margin-top:20px;">最重要的5个关键参数</h3>
+  <div class="card-grid" style="margin-top:8px;">
+    <div class="card" style="text-align:center;"><div class="value">< 0.02mm</div><div class="label">主轴与刀盘同心度跳动公差</div></div>
+    <div class="card" style="text-align:center;"><div class="value">< 0.1g</div><div class="label">交换残粉量</div></div>
+    <div class="card" style="text-align:center;"><div class="value">Stepless</div><div class="label">无级微调精度</div></div>
+    <div class="card" style="text-align:center;"><div class="value">< 75dB</div><div class="label">负载研磨真实噪音</div></div>
+    <div class="card" style="text-align:center;"><div class="value">< 10%</div><div class="label">400μm以下细粉率</div></div>
+  </div>
+  <h3 style="margin-top:20px;">最重要的5个关键部件</h3>
+  <div class="card-grid" style="margin-top:8px;">
+    <div class="card" style="text-align:center;"><strong>高硬度精密刀盘组</strong><p style="font-size:0.82rem;">HRC>58 · CNC精密加工</p></div>
+    <div class="card" style="text-align:center;"><strong>双固定轴承与高刚性内机架</strong><p style="font-size:0.82rem;">跳动< 0.02mm</p></div>
+    <div class="card" style="text-align:center;"><strong>降速增扭无刷电机系统</strong><p style="font-size:0.82rem;">BLDC · 低转速高扭矩</p></div>
+    <div class="card" style="text-align:center;"><strong>等离子防静电模块</strong><p style="font-size:0.82rem;">百万级双极离子针</p></div>
+    <div class="card" style="text-align:center;"><strong>阻尼无级微调螺母机构</strong><p style="font-size:0.82rem;">类高端单反对焦环手感</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Opportunity Scoring ===== -->
+<section id="opportunity">
+<div class="container">
+  <h2>📈 产品机会评分与进入策略</h2>
+  <p style="margin-bottom:16px;color:var(--gray-600);">评分标准：1-10分，10分为最优。竞争强度与售后风险为反向指标（分值越高越有利）。点击行可查看详细解读。</p>
+  <div class="filter-bar">
+    <input type="text" id="oppSearch" placeholder="搜索产品方向..." oninput="filterOppTable()">
+    <button class="btn btn-outline" onclick="sortOppTable('total')">按总推荐度排序</button>
+  </div>
+  <div class="table-wrap">
+    <table id="oppTable">
+      <thead><tr>
+        <th onclick="sortOppTable('name')">产品方向</th>
+        <th onclick="sortOppTable('demand')">市场需求</th>
+        <th onclick="sortOppTable('comp')">竞争强度↓</th>
+        <th onclick="sortOppTable('diff')">差异空间</th>
+        <th onclick="sortOppTable('supply')">供应链</th>
+        <th onclick="sortOppTable('logistics')">物流度</th>
+        <th onclick="sortOppTable('risk')">售后风险↓</th>
+        <th onclick="sortOppTable('profit')">利润空间</th>
+        <th onclick="sortOppTable('brand')">品牌潜力</th>
+        <th onclick="sortOppTable('newbie')">新手友好</th>
+        <th onclick="sortOppTable('total')">总推荐度</th>
+      </tr></thead>
+      <tbody id="oppBody"></tbody>
+    </table>
+  </div>
+  <div id="oppDetail" class="card hidden" style="margin-top:16px;border-left:4px solid var(--coffee-500);"></div>
+</div>
+</section>
+
+<!-- ===== SECTION: Product Types ===== -->
+<section id="types">
+<div class="container">
+  <h2>🔍 市场与产品类型对比</h2>
+  <p style="margin-bottom:4px;color:var(--gray-600);">全球咖啡磨豆器市场2025年约<strong>38亿美元</strong>，预计2034年达<strong>67亿美元</strong>，CAGR <strong>6.5%</strong>。家用占45.2%，线上零售为增长最快渠道。</p>
+  <div class="card-grid-3" style="margin-top:20px;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🔪 刀片式磨豆器</h3><span class="tag tag-red">不推荐</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>价格敏感的入门用户</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>< $20 · <strong>市场份额：</strong>底端淘汰产能</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-red">极度惨烈</span> · <strong>毛利：</strong>极低</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>随机砍碎导致极高细粉率，严重破坏风味。被大卖家垄断，退货率高，坚决避免。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🫘 手摇磨豆器</h3><span class="tag tag-gray">谨慎</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>追求极致风味的发烧友 / 便携用户</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>$20-$250+ · <strong>市场份额：</strong>约17%</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-orange">激烈</span> · <strong>毛利：</strong>低端薄 / 高端丰厚</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>低端陶瓷芯已淘汰，高端CNC不锈钢/钛镀层被1Zpresso和Comandante占据。差异空间有限。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>⚡ 电动锥刀磨豆器</h3><span class="tag tag-blue">稳妥切入</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>新手 / 家用升级 / 入门意式</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>$100-$250 · <strong>市场份额：</strong>电动占67.4%核心份额</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-orange">激烈</span> · <strong>毛利：</strong>中等</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>需以性价比+防静电+低噪音取胜。Baratza Encore等塑料感竞品正被冲击。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🎯 平刀磨豆器</h3><span class="tag tag-green">高机会</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>手冲 / Prosumer / 发烧友</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>$300-$600 · <strong>市场份额：</strong>中高端核心趋势</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-blue">差异化空间大</span> · <strong>毛利：</strong>丰厚</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>PSD极集中，风味解析度极高。64mm刀盘生态成熟，SSP可换刀盘极客属性强。DF64品控差=机会。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>☕ 意式专用磨豆器</h3><span class="tag tag-orange">高门槛</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>意式发烧友 / 家庭Barista</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>$400-$800+ · <strong>市场份额：</strong>利润最丰厚细分</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-red">壁垒极高</span> · <strong>毛利：</strong>极高</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>需无级微调+极细研磨+强大扭矩。被欧美传统品牌占据，新卖家慎入。</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🏕️ 便携式电动磨豆器</h3><span class="tag tag-green">高机会</span>
+      </div>
+      <p style="font-size:0.88rem;margin:8px 0;"><strong>典型用户：</strong>露营 / 旅行 / 厌恶手摇用户</p>
+      <p style="font-size:0.88rem;"><strong>价格带：</strong>$80-$150 · <strong>市场份额：</strong>增速最快的长尾</p>
+      <p style="font-size:0.88rem;"><strong>竞争强度：</strong><span class="tag tag-green">蓝海偏多</span> · <strong>毛利：</strong>中高</p>
+      <p style="font-size:0.88rem;"><strong>新品牌判断：</strong>露营文化爆发。华南供应链极度成熟，FBA物流极低。低风险切入点。需真材实料高硬度刀盘。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: User Needs ===== -->
+<section id="needs">
+<div class="container">
+  <h2>👥 用户需求与购买因素</h2>
+  <div class="card-grid-3" style="margin-top:8px;">
+    <div class="card" style="border-top:4px solid var(--red-500);">
+      <h3>🔴 核心刚需 — 直接影响购买决策与差评</h3>
+      <div style="margin-top:12px;">
+        <p style="margin:8px 0;"><strong>研磨均匀度与细粉率(Fines)</strong></p>
+        <p style="font-size:0.85rem;">刀盘同心度不佳→粉大小不一→细粉过多过萃发苦 / 粗粉通道效应。劣质磨豆机被退货的首要原因。</p>
+        <p style="margin:12px 0 8px;"><strong>粗细调节精度</strong></p>
+        <p style="font-size:0.85rem;">意式用户生死攸关指标。需无级调节(Stepless)或步距<15μm微步进。无法达意式极细度或跑刻度→直接差评。</p>
+        <p style="margin:12px 0 8px;"><strong>残粉问题(Retention)</strong></p>
+        <p style="font-size:0.85rem;">必须区分"一致性残粉"与"交换残粉"。真实痛点：前一天陈旧残粉混入今日新鲜豆破坏风味。中高端硬性门槛：交换残粉<0.1g。</p>
+        <p style="margin:12px 0 8px;"><strong>场景适配性</strong></p>
+        <p style="font-size:0.85rem;">产品必须能覆盖目标用户的全部冲煮场景（手冲/意式/法压等），否则将因"磨不够细"或"磨太细"导致退货。</p>
+        <p style="margin:12px 0 8px;"><strong>清洁与耐用性</strong></p>
+        <p style="font-size:0.85rem;">咖啡油脂长期堆积→酸败异味→退货与卫生投诉。免工具快拆且不改变对刀零点是关键。</p>
+      </div>
+    </div>
+    <div class="card" style="border-top:4px solid var(--orange-500);">
+      <h3>🟡 加分需求 — 显著提升转化率与品牌溢价</h3>
+      <div style="margin-top:12px;">
+        <p style="margin:8px 0;"><strong>静电飞粉控制</strong></p>
+        <p style="font-size:0.85rem;">近年最受关注加分项。内置等离子发生器(Ionizer)或物理防静电设计。极大改善"工作流"体验。</p>
+        <p style="margin:12px 0 8px;"><strong>噪音与发热控制</strong></p>
+        <p style="font-size:0.85rem;">清晨高频刺耳噪音→家庭抱怨。高转速发热→油脂香气挥发。解法：大扭矩低转速/BLDC无刷电机。</p>
+        <p style="margin:12px 0 8px;"><strong>堵粉问题(Choking)</strong></p>
+        <p style="font-size:0.85rem;">极细研磨容易堵塞粉道。垂直粉道+极短下粉路径=高转化卖点。</p>
+        <p style="margin:12px 0 8px;"><strong>免工具快拆刀盘</strong></p>
+        <p style="font-size:0.85rem;">大幅降低清洁难度，解决咖啡油脂堆积异味痛点。</p>
+      </div>
+    </div>
+    <div class="card" style="border-top:4px solid var(--gray-400);">
+      <h3>⚪ 次要需求 — 不应过度投入研发成本</h3>
+      <div style="margin-top:12px;">
+        <p style="margin:8px 0;"><strong>外观质感</strong></p>
+        <p style="font-size:0.85rem;">影响第一印象，但发烧友更看重内部机械结构。</p>
+        <p style="margin:12px 0 8px;"><strong>便携性（家用机）</strong></p>
+        <p style="font-size:0.85rem;">仅对露营款是刚需，对家用机是伪需求。</p>
+        <p style="margin:12px 0 8px;"><strong>过多档位数量</strong></p>
+        <p style="font-size:0.85rem;">标称100+档但实际螺距极大=文字游戏。资深用户视为噱头。</p>
+        <p style="margin:12px 0 8px;"><strong>智能屏幕/物联网</strong></p>
+        <p style="font-size:0.85rem;">复杂电子元器件增加故障率。被视为鸡肋。</p>
+        <p style="margin:12px 0 8px;"><strong>超长耐用性营销</strong></p>
+        <p style="font-size:0.85rem;">普通家用极难几年内磨损硬化钢刀盘，无需过度神化。</p>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:24px;">用户付费意愿分析</h3>
+  <div class="card-grid" style="margin-top:8px;">
+    <div class="card" style="border-left:4px solid var(--green-500);">
+      <h3 style="color:var(--green-500);">💰 愿意多付钱的功能</h3>
+      <ul style="padding-left:20px;font-size:0.88rem;margin-top:8px;">
+        <li>真正起作用的等离子防静电(Ionizer)</li>
+        <li>0.1g内残粉的直落粉道+高品质气吹</li>
+        <li>无刷静音电机(BLDC)</li>
+        <li>兼容第三方SSP刀盘的通用卡槽</li>
+        <li>免工具快拆且不丢零点的清洁结构</li>
+      </ul>
+    </div>
+    <div class="card" style="border-left:4px solid var(--red-500);">
+      <h3 style="color:var(--red-500);">🚫 觉得是鸡肋的功能</h3>
+      <ul style="padding-left:20px;font-size:0.88rem;margin-top:8px;">
+        <li>不准的内置电子秤（极易受震动干扰）</li>
+        <li>华而不实的LED彩色屏幕（徒增成本易坏）</li>
+        <li>不稳定且功能匮乏的手机App互联</li>
+        <li>"100+档位"但实际螺距极大的文字游戏</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Key Parameters ===== -->
+<section id="params">
+<div class="container">
+  <h2>📐 关键参数矩阵</h2>
+  <p style="margin-bottom:12px;color:var(--gray-600);">通过甄别参数物理意义，有效避免供应链"参数虚标"陷阱。表格支持搜索和筛选。</p>
+  <div class="filter-bar">
+    <input type="text" id="paramSearch" placeholder="搜索参数..." oninput="filterParamTable()">
+    <select id="paramKeyFilter" onchange="filterParamTable()">
+      <option value="">全部参数</option>
+      <option value="是">仅关键参数</option>
+      <option value="否">仅次要参数</option>
+    </select>
+    <select id="paramFakeFilter" onchange="filterParamTable()">
+      <option value="">是否易夸大</option>
+      <option value="yes">容易被夸大</option>
+      <option value="no">不容易被夸大</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table id="paramTable">
+      <thead><tr>
+        <th style="min-width:60px;">#</th>
+        <th style="min-width:140px;">参数名称</th>
+        <th style="min-width:60px;">是否关键</th>
+        <th style="min-width:200px;">对用户体验的影响</th>
+        <th>转化率</th>
+        <th>差评风险</th>
+        <th style="min-width:200px;">选品建议标准</th>
+        <th style="min-width:100px;">是否易夸大</th>
+      </tr></thead>
+      <tbody id="paramBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Core Components ===== -->
+<section id="components">
+<div class="container">
+  <h2>⚙️ 核心部件解析</h2>
+  <p style="margin-bottom:16px;color:var(--gray-600);">咖啡磨豆器结构并不复杂，但公差控制和元器件质量直接决定差评率与退货率。以下5个最重要部件需重点关注。</p>
+  <div class="card-grid" style="margin-bottom:24px;">
+    <div class="card" style="border-top:4px solid var(--red-500);"><h3>🔴 刀盘</h3><p style="font-size:0.85rem;">成本占比15-30%。决定PSD和风味。CNC加工精度、硬度HRC>58、镀层真实性。</p></div>
+    <div class="card" style="border-top:4px solid var(--red-500);"><h3>🔴 刀盘轴承</h3><p style="font-size:0.85rem;">决定主轴同心度。跳动大→极高细粉。双轴承固定，千分表实测跳动量。</p></div>
+    <div class="card" style="border-top:4px solid var(--red-500);"><h3>🔴 电机</h3><p style="font-size:0.85rem;">提供破碎扭矩。BLDC无刷优先。测试浅烘硬豆连续研磨不卡转。</p></div>
+    <div class="card" style="border-top:4px solid var(--red-500);"><h3>🔴 齿轮组/传动</h3><p style="font-size:0.85rem;">降速增扭核心。必须全金属齿轮箱或过载离合保护。塑料齿轮易扫齿。</p></div>
+    <div class="card" style="border-top:4px solid var(--orange-500);"><h3>🟠 粉道(Chute)</h3><p style="font-size:0.85rem;">决定残粉量与飞粉。垂直出粉、极短路径、内壁光滑。</p></div>
+  </div>
+  <h3>完整部件清单</h3>
+  <div class="table-wrap" style="margin-top:12px;">
+    <table id="compTable">
+      <thead><tr>
+        <th>#</th><th>部件名称</th><th>类型</th><th>重要性</th><th>对性能的影响</th><th>对成本</th><th>常见问题</th><th>检查重点</th>
+      </tr></thead>
+      <tbody id="compBody"></tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Competitors ===== -->
+<section id="competitors">
+<div class="container">
+  <h2>🏅 竞品深度研究</h2>
+  <p style="margin-bottom:12px;color:var(--gray-600);">深入剖析14款市场代表性产品，洞察成功逻辑、发掘痛点并指导避坑。</p>
+  <div class="filter-bar">
+    <input type="text" id="compSearchInput" placeholder="搜索竞品名称..." oninput="filterCompetitors()">
+    <select id="compRefFilter" onchange="filterCompetitors()">
+      <option value="">借鉴价值</option>
+      <option value="极高">适合借鉴</option>
+      <option value="有条件">有条件借鉴</option>
+      <option value="不建议">不建议模仿</option>
+    </select>
+    <select id="compPriceFilter" onchange="filterCompetitors()">
+      <option value="">价格带</option>
+      <option value="low">< $100</option>
+      <option value="mid">$100-$250</option>
+      <option value="high">$250-$500</option>
+      <option value="ultra">$500+</option>
+    </select>
+  </div>
+  <div id="compCards" class="card-grid-3"></div>
+</div>
+</section>
+
+<!-- ===== SECTION: Product Definition ===== -->
+<section id="product-def">
+<div class="container">
+  <h2>📋 推荐产品定义蓝图</h2>
+  <p style="margin-bottom:16px;color:var(--gray-600);">基于全量研究，选择【高端零残粉64mm单剂量平刀磨豆机】进行详细产品定义。</p>
+  <div class="card" id="specBlueprint" style="margin-bottom:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <h3 style="margin:0;">产品规格蓝图 — 一键复制推荐配置</h3>
+      <button class="btn btn-primary" onclick="copySpec()">📋 复制推荐配置</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>配置项</th><th>推荐规格</th></tr></thead>
+        <tbody>
+          <tr><td><strong>产品类型</strong></td><td>64mm平刀单剂量电动磨豆机</td></tr>
+          <tr><td><strong>目标人群</strong></td><td>家用升级用户、追求风味解析度的Prosumer、厌倦高残粉传统商业机的发烧友</td></tr>
+          <tr><td><strong>推荐价格带</strong></td><td>$299 - $399。避开红海，依靠工业设计+防静电+免工具维护获取品牌溢价</td></tr>
+          <tr><td><strong>核心卖点</strong></td><td>出厂即完美对刀(Pre-aligned)；百万级双极等离子发生器(无静电)；磁吸直落短粉道(交换残粉<0.1g)；BLDC无刷静音电机；快拆上刀盘不丢零点</td></tr>
+          <tr><td><strong>刀盘</strong></td><td>64mm定制硬化高氮钢平刀，卡槽兼容主流SSP刀盘</td></tr>
+          <tr><td><strong>调节方式</strong></td><td>大尺寸无级调节拨盘，段落感顺滑，航空铝+特氟龙阻尼环</td></tr>
+          <tr><td><strong>电机</strong></td><td>大扭矩BLDC无刷直流电机，低转速高扭矩</td></tr>
+          <tr><td><strong>防静电</strong></td><td>百万级双极等离子发生器，离子针安装在出粉口最末端</td></tr>
+          <tr><td><strong>粉道设计</strong></td><td>与水平面75-80度倾角（近垂直），重力+静电中和双重下粉</td></tr>
+          <tr><td><strong>机身材质</strong></td><td>航空铝压铸，阳极氧化或高级细喷砂哑光处理</td></tr>
+          <tr><td><strong>外观风格</strong></td><td>极简斯堪的纳维亚风或复古硬核工业风，少量胡桃木/亮面金属点缀</td></tr>
+          <tr><td><strong>主轴精度</strong></td><td>双端轴承高刚性固定，轴向/径向跳动≤0.02mm</td></tr>
+          <tr><td><strong>必备功能</strong></td><td>标准64mm刀盘卡槽(兼容SSP)；防跳豆盖；高回弹硅胶气吹(Bellows)；一键启动+智能阻力感应自动停机</td></tr>
+          <tr><td><strong>可舍弃功能</strong></td><td>大容量豆仓(Hopper)、定时旋钮、LCD屏、称重模块、蓝牙/WiFi</td></tr>
+          <tr><td><strong>建议配件</strong></td><td>CNC铝合金磁吸盲摇杯(58mm)；猪鬃木柄清洁刷；备用硅胶挡片/保险丝；金属RDT小水壶；对刀校准证书</td></tr>
+          <tr><td><strong>包装方案</strong></td><td>高密度EPE珍珠棉全包裹（整机4-5kg），环保加厚牛皮纸箱+极简线稿UI</td></tr>
+          <tr><td><strong>QC标准</strong></td><td>100%全检异响同心度；空转噪音<65dB；深烘豆静电测试；2米六面跌落不偏移</td></tr>
+          <tr><td><strong>供应商要求</strong></td><td>欧美知名品牌代工经验；自主CNC车间；声学消音实验室；三坐标测量仪</td></tr>
+          <tr><td><strong>首批采购量</strong></td><td>500-800台。足够海运摊薄运费，不造成严重库存</td></tr>
+          <tr><td><strong>样品数量</strong></td><td>至少5台T1/T2样机。2台发KOL极限测试，3台内部连续100次寿命测试</td></tr>
+          <tr><td><strong>主图重点</strong></td><td>刀盘爆炸图 或 粉末如瀑布落入粉杯一尘不染动态GIF。必须实拍！</td></tr>
+          <tr><td><strong>详情页重点</strong></td><td>"0.1g Zero Retention"、"Ion Beam Anti-Static"、"Whisper Quiet BLDC Motor"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Selling Points ===== -->
+<section id="selling-points">
+<div class="container">
+  <h2>🎯 卖点提炼 — 按用户人群</h2>
+  <p style="margin-bottom:16px;color:var(--gray-600);">基于消费者心理与电商A10算法优化，为不同圈层提炼直击痛点的高转化卖点。</p>
+  <div class="card-grid-3">
+    <div class="sp-card">
+      <h4>👶 新手用户</h4>
+      <p style="font-size:0.85rem;"><strong>痛点：</strong>害怕操作复杂、不会调粗细；讨厌磨完台面到处飞粉，清理极麻烦。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>产品解决：</strong>"百万级负离子防静电技术(Ion Beam)"消除静电，粉末直落杯中，Mess-Free体验。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>真实关键性：</strong>极度真实，直接解决每天早晨清理焦虑。内置离子发生器门槛中等，不易被公模快速抄袭。</p>
+      <div class="sp-badges">
+        <span class="sp-badge sp-yes">✓ 适合放主图</span>
+        <span class="sp-badge sp-yes">✓ 适合放标题</span>
+        <span class="sp-badge sp-yes">✓ 适合放详情页</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;">关键词: Anti-Static Coffee Grinder, Mess-Free</p>
+    </div>
+    <div class="sp-card">
+      <h4>☕ 手冲用户</h4>
+      <p style="font-size:0.85rem;"><strong>痛点：</strong>细粉(Fines)过多像泥巴堵塞滤纸→水流堵死→后段过萃→又苦又涩。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>产品解决：</strong>"64mm专业平刀+极窄粒径分布(Unimodal PSD)"大幅降低极细粉，保留花果香极致清晰度。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>真实关键性：</strong>手冲核心灵魂，极度真实。刀盘几何+CNC精加工是核心壁垒，极难复制。</p>
+      <div class="sp-badges">
+        <span class="sp-badge sp-yes">✓ 适合放副图</span>
+        <span class="sp-badge sp-yes">✓ 适合放标题</span>
+        <span class="sp-badge sp-yes">✓ 适合放详情页</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;">关键词: 64mm Flat Burr, Pour Over, High Clarity</p>
+    </div>
+    <div class="sp-card">
+      <h4>🔥 意式用户</h4>
+      <p style="font-size:0.85rem;"><strong>痛点：</strong>找不到"甜区"刻度/微调跑刻度；换豆时旧粉残留，第一杯必须倒掉（浪费昂贵咖啡豆）。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>产品解决：</strong>"真无级微调(True Stepless)"+"零死角直落粉道与气吹(<0.1g交换残粉)"，所见即所得。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>真实关键性：</strong>意式玩家绝对刚需。全金属传动螺纹+极短粉道复制难度高。</p>
+      <div class="sp-badges">
+        <span class="sp-badge sp-yes">✓ 适合放副图</span>
+        <span class="sp-badge sp-yes">✓ 适合放标题</span>
+        <span class="sp-badge sp-yes">✓ 适合放详情页</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;">关键词: Single Dose Espresso Grinder, Zero Retention, Stepless</p>
+    </div>
+    <div class="sp-card">
+      <h4>🏕️ 露营/旅行用户</h4>
+      <p style="font-size:0.85rem;"><strong>痛点：</strong>手摇太累太耗时；电池没磨几次就没电、充电慢；塞包里重且容易压坏。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>产品解决：</strong>"航空铝合金仅690g+38mm高硬度锥刀快速切削+Type-C PD快充超长续航"。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>真实关键性：</strong>户外场景刚需。真材实料高硬度刀盘有成本壁垒。</p>
+      <div class="sp-badges">
+        <span class="sp-badge sp-yes">✓ 适合放主图</span>
+        <span class="sp-badge sp-yes">✓ 适合放标题</span>
+        <span class="sp-badge sp-yes">✓ 适合放详情页</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;">关键词: Portable Electric Grinder, Type-C, Camping Travel</p>
+    </div>
+    <div class="sp-card">
+      <h4>🎁 送礼场景</h4>
+      <p style="font-size:0.85rem;"><strong>痛点：</strong>送礼怕显得廉价、怕收礼人不会用、怕外观老气不搭家居。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>产品解决：</strong>"极简博物馆级工业设计+沉甸甸金属奢华质感+环保高档礼盒包装"。</p>
+      <p style="font-size:0.85rem;margin-top:8px;"><strong>真实关键性：</strong>情绪价值与社交货币刚需。外观易被模仿，需尽早注册外观设计专利。</p>
+      <div class="sp-badges">
+        <span class="sp-badge sp-yes">✓ 适合放副图</span>
+        <span class="sp-badge sp-yes">✓ 节日标题前缀</span>
+        <span class="sp-badge sp-yes">✓ 适合放详情页</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--gray-500);margin-top:6px;">关键词: Ideal Gift for Coffee Lovers, Premium Design</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Risk Checklist ===== -->
+<section id="risks">
+<div class="container">
+  <h2>⚠️ 避坑清单 — 风险控制与平台合规</h2>
+  <p style="margin-bottom:16px;color:var(--gray-600);">咖啡磨豆器属于高客单价、重售后、发烧友众多的敏感类目。踩坑不仅损失惨重，甚至面临Listing下架或诉讼。</p>
+  <div class="card-grid-3">
+    <div class="risk-card"><div class="risk-title">1. 参数虚标与"假刀盘"</div><p>最易被KOL拆穿。几十美金宣称"专业平刀可做意式"实为劣质冲压铁片或陶瓷盘(Ghost teeth/Fake Burrs)，导致无法萃取意式→海量1星差评。</p></div>
+    <div class="risk-card"><div class="risk-title">2. 静电和残粉被掩盖</div><p>出厂前未用极深烘焙出油咖啡豆极限测试→实操中静电吸附堵死出粉道→电机空转烧毁。</p></div>
+    <div class="risk-card"><div class="risk-title">3. 刀盘同心度偏差失控</div><p>供应商公差大或装配不当→外内刀盘不平行(Misalignment)→金属碎屑混入咖啡+刺耳金属声→平台介入停售。</p></div>
+    <div class="risk-card"><div class="risk-title">4. 低价有刷电机短命</div><p>廉价碳刷电机连续研磨浅烘硬豆过载发热烧毁。必须BLDC无刷+热保护熔断。</p></div>
+    <div class="risk-card"><div class="risk-title">5. 包装不达标运输损坏</div><p>整机3-5kg，防震缓冲不足→FBA跌落导致主轴偏心甚至底座断裂。</p></div>
+    <div class="risk-card"><div class="risk-title">6. 意式研磨虚假宣传</div><p>电机扭矩不够却号称能磨意式→用户调最细电机直接卡死(Choking)→损坏电路板。</p></div>
+    <div class="risk-card"><div class="risk-title">7. 调节环松动/刻度漂移</div><p>塑料螺纹或无阻尼锁定→研磨震动刻度自动跑偏→粗细越来越大→萃取报废。</p></div>
+    <div class="risk-card"><div class="risk-title">8. 专利与外观侵权</div><p>直接抄袭Comandante七角刀盘几何/Fellow Ode外观/Weber盲摇杯→被发起Patent Infringement直接封店。</p></div>
+    <div class="risk-card"><div class="risk-title">9. 食品级认证缺失</div><p>美国缺少UL 1082/FDA报告，欧洲缺少CE/LFGB检测报告→海关扣关或平台下架。</p></div>
+    <div class="risk-card"><div class="risk-title">10. 清洁困难引发异味</div><p>结构不合理无法拆解清理→咖啡油脂1-2月酸败异味→退货与卫生投诉。</p></div>
+    <div class="risk-card"><div class="risk-title">11. 电池安全与虚标(便携款)</div><p>劣质无保护板锂电芯，缺UN38.3认证。大电流发热甚至起火→跨境电商绝对红线。</p></div>
+    <div class="risk-card"><div class="risk-title">12. 劣质气吹漏气或倒吸</div><p>廉价气吹老化开裂，缺单向止逆阀→松手吸力将粉尘吸回电机舱→主板短路烧毁。</p></div>
+    <div class="risk-card"><div class="risk-title">13. 样品与大货不一致</div><p>打样用进口刀盘+优质轴承，大货偷换廉价公模。必须严格封样与拆机验货。</p></div>
+    <div class="risk-card"><div class="risk-title">14. 缺乏备件售后支持</div><p>发烧友自行拆解丢失弹簧/钢珠/垫片(Shims)。不附带备用小零件包→一个小钢珠导致整机退回。</p></div>
+    <div class="risk-card"><div class="risk-title">15. 看似便宜但退货惊人</div><p>5kg产品，头程运费+FBA配送费+10%+退货率→项目严重亏损。决不能做单纯拼低价重货。</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Supplier Checklist ===== -->
+<section id="supplier">
+<div class="container">
+  <h2>🏭 供应商筛选 Checklist</h2>
+  <p style="margin-bottom:12px;color:var(--gray-600);">核心供应链集中在华南（电机与五金加工）和长三角。必须从源头锁死品质。</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+    <div>
+      <div class="progress-text" id="supplierProgressText">完成进度: 0 / 12</div>
+      <div class="progress-bar" style="width:300px;"><div class="progress-fill" id="supplierProgressFill" style="width:0%;"></div></div>
+    </div>
+    <button class="btn btn-primary" onclick="copySupplierQuestions()">📋 复制供应商提问清单</button>
+  </div>
+  <div class="card" id="supplierChecklist">
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>1. 刀盘来源</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"贵司核心刀盘是自己开模CNC车洗，还是从外部刀盘大厂（如Italmill）拿货？淬火硬度(HRC)标准是多少？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>2. 主轴装配公差</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"主轴组件装配公差如何控制？径向跳动标准能否控制在0.02mm(2丝)以内？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>3. 齿轮箱材质</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"传动减速齿轮箱是全金属还是混用工程塑料？遇坚硬未熟豆或石子时，是否有过载离合打滑保护？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>4. 等离子发生器寿命</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"防静电等离子发生器寿命是多久？探针位置是否经过深烘焙出油豆实际验证？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>5. 代工经验</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"贵厂是否有为欧美知名家电品牌（如Breville、Delonghi或Fellow）代工的经验记录？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>6. 食品接触面材质认证</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"所有食品接触面（刀盘、内腔、接粉杯）材质必须100%通过FDA/LFGB重金属析出与食品安全检测，提供SGS/TUV报告。"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>7. 噪音限值</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"大货空转噪音均值不得高于封样样品的3dB限值。"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>8. 包装跌落测试</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"包装必须通过ISTA 3A标准长途跌落与振动测试，确保主轴与刀盘不发生偏斜。"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>9. 退货责任</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"核心零部件（电机/刀盘）导致的批量性退货(>3%)，供应商须承担退货损失与FBA仓储费。"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>10. CNC车间自主性</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"是否具备自主精密五金CNC车间？外包五金极易导致公差失控。"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>11. 声学/计量设备</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"是否具备声学消音实验室和三坐标测量仪？"</span></div></div>
+    <div class="checklist-item"><input type="checkbox" onchange="updateSupplierProgress()"><div><strong>12. 封样与验货流程</strong><br><span style="font-size:0.85rem;color:var(--gray-600);">"大货生产前是否执行严格封样？是否接受第三方拆机验货？"</span></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Sample Testing ===== -->
+<section id="testing">
+<div class="container">
+  <h2>🧪 样品测试清单</h2>
+  <p style="margin-bottom:12px;color:var(--gray-600);">对3-5家供应商工程样品进行极限暴力测试。</p>
+  <div style="margin-bottom:12px;">
+    <div class="progress-text" id="testProgressText">测试完成度: 0 / 5</div>
+    <div class="progress-bar" style="width:300px;"><div class="progress-fill" id="testProgressFill" style="width:0%;"></div></div>
+  </div>
+  <div class="card" id="testChecklist">
+    <div class="checklist-item">
+      <input type="checkbox" onchange="updateTestProgress()">
+      <div>
+        <strong>1. 拆机内检</strong>
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-top:4px;"><strong>方法：</strong>亲手拆解上刀盘座。观察轴承旷量、金属切削毛刺、PCBA三防漆、内部走线。</p>
+        <p style="font-size:0.85rem;color:var(--gray-500);"><strong>目标：</strong>轴承无旷量、无毛刺、PCBA涂三防漆、走线整洁。不合格直接淘汰。</p>
+      </div>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" onchange="updateTestProgress()">
+      <div>
+        <strong>2. 同心度墨水测试</strong>
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-top:4px;"><strong>方法：</strong>刀盘边缘涂干板笔墨水→调至金属摩擦零点→空转5秒→拆开检查墨水是否被均匀磨掉。</p>
+        <p style="font-size:0.85rem;color:var(--gray-500);"><strong>目标：</strong>墨水均匀磨掉。只磨掉一小块=刀盘严重偏心→直接淘汰该供应商。</p>
+      </div>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" onchange="updateTestProgress()">
+      <div>
+        <strong>3. 残粉与静电测试</strong>
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-top:4px;"><strong>方法：</strong>清空机器→称取18.0g法式深烘焙极干燥咖啡豆→研磨→观察出粉顺畅度和飞粉→称量出粉重量→气吹测试。</p>
+        <p style="font-size:0.85rem;color:var(--gray-500);"><strong>目标：</strong>出粉如瀑布顺滑、周围无飞粉。出粉≥17.5g（残粉<0.5g），气吹后残粉<0.1g。不合格淘汰。</p>
+      </div>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" onchange="updateTestProgress()">
+      <div>
+        <strong>4. 细粉率筛粉测试</strong>
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-top:4px;"><strong>方法：</strong>调至标准手冲粗细→使用Kruve筛粉器筛分10g粉末→测试低于400μm细粉占比。</p>
+        <p style="font-size:0.85rem;color:var(--gray-500);"><strong>目标：</strong>优秀平刀细粉率严格控制在10%以下。</p>
+      </div>
+    </div>
+    <div class="checklist-item">
+      <input type="checkbox" onchange="updateTestProgress()">
+      <div>
+        <strong>5. 极限扭矩与发热测试</strong>
+        <p style="font-size:0.85rem;color:var(--gray-600);margin-top:4px;"><strong>方法：</strong>调至意式极细→连续研磨1kg极浅烘焙高海拔埃塞俄比亚豆（直接整包倒入）→监测电机卡死/外壳温度/热保护。</p>
+        <p style="font-size:0.85rem;color:var(--gray-500);"><strong>目标：</strong>电机不卡死、外壳<60°C、热保护正常触发、冷却后正常重启。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Compliance ===== -->
+<section id="compliance">
+<div class="container">
+  <h2>📜 合规与认证要求</h2>
+  <div class="card-grid-3" style="margin-top:8px;">
+    <div class="card">
+      <h3>🇺🇸 美国市场</h3>
+      <ul style="padding-left:20px;font-size:0.88rem;margin-top:8px;">
+        <li><strong>UL 1082</strong> — 家用电动咖啡机安全标准</li>
+        <li><strong>FDA</strong> — 食品接触材料安全报告</li>
+        <li><strong>FCC Part 15</strong> — 电磁兼容（含等离子模块）</li>
+        <li>便携款：电池需UN38.3认证</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🇪🇺 欧盟市场</h3>
+      <ul style="padding-left:20px;font-size:0.88rem;margin-top:8px;">
+        <li><strong>LVD</strong> (2014/35/EU) — 低电压指令</li>
+        <li><strong>EMC</strong> (2014/30/EU) — 电磁兼容</li>
+        <li><strong>RoHS</strong> (2011/65/EU) — 有害物质限制</li>
+        <li><strong>EC 1935/2004</strong> — 食品接触材料框架法规</li>
+        <li><strong>EU 10/2011</strong> — 塑料食品接触材料</li>
+        <li><strong>IEC 60335</strong> 系列 — 家用厨房机具安全</li>
+        <li>CE标志必须</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🇬🇧 英国市场</h3>
+      <ul style="padding-left:20px;font-size:0.88rem;margin-top:8px;">
+        <li><strong>UKCA</strong> 标志（替代CE）</li>
+        <li>适用UK版LVD/EMC/RoHS</li>
+        <li>食品接触材料要求同EU</li>
+      </ul>
+    </div>
+  </div>
+  <div class="alert alert-danger" style="margin-top:20px;">
+    <strong>🚨 重要警告：</strong>
+    <ul style="padding-left:20px;margin-top:8px;">
+      <li><strong>带锂电产品必须确认UN38.3</strong>（运输安全测试报告），否则无法空运/海运</li>
+      <li><strong>欧盟需关注LVD、EMC、RoHS、EC 1935/2004、EU 10/2011</strong>完整合规链</li>
+      <li><strong>家用厨房机具关注IEC 60335系列</strong>安全标准</li>
+      <li><strong>美国可能涉及FCC Part 15</strong>，特别是包含等离子发生器的产品</li>
+      <li>食品级认证缺失是平台合规底线 — 缺失将导致海关扣关或平台审查下架</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ===== SECTION: Raw Report ===== -->
+<section id="raw-report">
+<div class="container">
+  <h2>📄 原始研究报告全文</h2>
+  <p style="margin-bottom:12px;color:var(--gray-600);">完整保留原始Markdown研究报告内容，点击展开查看。</p>
+  <button class="btn btn-outline" id="rawToggleBtn" onclick="toggleRawReport()">展开原始报告</button>
+  <div id="rawReportContent" class="hidden" style="margin-top:16px;">
+    <pre># **咖啡磨豆器全球电商选品及供应链深度研究报告**
+
+## **一、市场概览**
+
+全球咖啡磨豆器市场正处于从基础功能性小家电向专业化、精细化设备演变的关键节点。行业数据显示，2025年全球咖啡磨豆器市场规模约为38亿美元，预计到2034年将达到67亿美元，复合年增长率（CAGR）为6.5% 1。在这一增长中，家用细分市场占比达45.2%，受“家庭咖啡馆（Home Barista）”趋势及第三波精品咖啡浪潮的推动，展现出强劲的消费升级势头，而线上零售已成为增长最快的销售渠道 1。
+
+分析主要产品类型，市场呈现出高度的细分化特征。手摇磨豆器占据了约17%的市场份额，技术路线已从低端的陶瓷磨芯向高端的CNC不锈钢及钛镀层磨芯演进，在风味解析度上已能媲美甚至超越同价位的电动设备 3。电动磨豆器则占据了67.4%的核心份额，是电商销售的主力 1。其中，刀片式磨豆器作为市场底端的淘汰产能，通过随机砍碎咖啡豆导致极高的细粉率，严重破坏咖啡风味，目前主要依靠20美元以下的极低价格在下沉市场维持销量 5。平刀磨豆器以双片平行刀盘剪切咖啡豆，颗粒分布（PSD）极为集中，呈现出极高的风味解析度（Clarity），是目前中高端家用及手冲市场的核心趋势 7。锥刀磨豆器则由于颗粒分布呈双峰形态（Bimodal），能带来更醇厚的口感（Body）和更高的容错率，被广泛应用于入门级电动及高端手摇磨豆器中 8。意式专用磨豆器具备无级微调能力，能处理极大阻力的极细研磨，是利润最丰厚的细分市场之一 9。便携式磨豆器结合了手摇的体积与电动的便利，采用电池供电，伴随露营文化爆发，成为增速最快的长尾市场 10。入门级家用磨豆器（如Baratza Encore）功能基础，目前正面临供应链出海品牌的强烈冲击；而半专业家用磨豆器支持单次研磨（Single Dose）与零残粉设计，是目前发烧友市场的竞争红海 7。
+
+各类产品的目标用户画像具有显著差异。新手咖啡用户对价格敏感，追求一键操作的便利性，容易被“多档位”等表面参数吸引，但对研磨均匀度缺乏认知。手冲咖啡用户极度关注风味清晰度和极低的细粉率，偏爱大尺寸平刀设备或顶级手摇磨豆器 12。意式咖啡用户关注微调精度、结块情况及低残粉率，需要强大的电机扭矩以应对极细研磨的阻力 7。露营和旅行用户追求极致的便携性、长续航、坚固耐用及Type-C快充，对设备的重量极度敏感 11。办公室用户要求低噪音运行、大豆仓容量、易于清洁且外观契合现代办公环境。家用升级用户通常从入门级设备过渡，愿意为防静电、磁吸粉罐等改善“工作流”的功能支付溢价。咖啡发烧友则追求极致性能，关注DLC或钛镀层刀盘、变频调速，甚至自行更换SSP刀盘，属于高客单价但极其挑剔的群体 7。
+
+从价格带、竞争强度与利润空间来看，50美元以下的低端市场主要为刀片机和廉价陶瓷手摇，竞争极度惨烈，同质化严重，被大卖家垄断，退货率高且利润空间被压缩至极限 16。100至250美元的入门进阶市场由电动锥刀主导，竞争激烈，需以性价比取胜，利润中等 12。300至600美元的中高端市场由单剂量平刀及高端手摇主导，差异化空间大，毛利丰厚，消费者对品牌忠诚度高，配件复购（如不同风味取向的替换刀盘）机会极大 7。800美元以上的发烧级市场则被欧美传统商业品牌及极客品牌占据，竞争壁垒极高 9。
+
+研判目前市场，50美元以下的刀片磨豆器和百元以下的陶瓷芯手摇磨豆器竞争过度，陷入价格战泥潭，新品牌应坚决避免进入。相反，80至150美元区间的高品质便携式电动锥刀磨豆机，以及300至450美元区间的模块化平刀单剂量磨豆机（主打防静电与零残粉），具有极高的差异化空间和丰厚的利润回报，是新品牌切入的最佳细分方向。
+
+## **二、用户需求分析**
+
+基于真实购买场景与电商评价交叉验证，咖啡磨豆器的用户需求呈现出严格的层级结构，必须明确区分核心刚需、加分需求与次要需求，以指导产品开发。
+
+核心刚需是直接影响用户购买决策、使用体验和差评风险的底层因素。研磨均匀度与细粉率（Fines）首当其冲，刀盘同心度不佳会导致咖啡粉大小不一，细粉过多会使咖啡过萃发苦，粗粉则导致水流通道效应，这是劣质磨豆机被退货的首要原因 6。粗细调节精度特别是对于意式咖啡用户而言是生死攸关的指标，无级调节（Stepless）或极微小的步进调节是刚需，若无法达到意式极细度或调节后跑刻度，将直接导致差评 20。此外，残粉问题（Retention）是另一个致命痛点。必须严格区分“一致性残粉”与“交换残粉（Exchanged Retention）”，用户的真实痛点在于前一天的陈旧残粉混入今日的新鲜豆中破坏风味，因此接近零残粉（\&lt;0.1g）已成为当前中高端市场的硬性门槛 21。
+
+加分需求能够显著提升转化率与品牌溢价，但并非咖啡萃取的绝对决定性因素。静电飞粉控制是近年来最受关注的加分项。研磨干燥咖啡豆极易产生静电，导致粉末飞溅并吸附在出粉口及吧台上，内置等离子发生器（Ionizer）或优秀的物理防静电设计能极大改善用户的“工作流”体验 23。噪音与发热控制同样关键，清晨使用时的高频刺耳噪音常引发家庭抱怨，而高转速带来的发热会导致咖啡油脂与香气提前挥发，使用大扭矩低转速电机（或无刷电机）能有效解决此问题 6。针对极细研磨容易出现的堵粉问题，垂直粉道和极短的下粉路径设计成为了高转化率的卖点。此外，免工具快拆刀盘的设计大幅降低了清洁难度，解决了咖啡油脂长期堆积产生异味的痛点 26。
+
+次要需求则更多体现在视觉包装或轻度差异化上，不应过度投入研发成本。外观质感虽然影响第一印象，但咖啡发烧友更看重内部机械结构。便携性仅对特定露营款是刚需，对家用机则是伪需求。过分强调档位数量（如标称100+档位但实际螺距极大）、复杂的智能屏幕显示以及冗余的物联网连接功能，往往被资深用户视为噱头和鸡肋，甚至可能增加电子元器件的故障率 7。刀盘与电机的超长耐用性虽然重要，但普通家庭用户极难在几年内磨损一套硬化钢刀盘，因此无需在营销中过度神化工业级寿命。
+
+深入剖析各类用户痛点可以发现，新手与发烧友的诉求截然不同。新手用户往往抱怨操作复杂、机器难清理以及咖啡粉弄脏台面；而发烧友则拿着放大镜审视平刀与锥刀带来的风味解析度差异、0.1克的交换残粉以及更换SSP刀盘的兼容性 7。手冲用户最忌讳产生过多细粉导致滤纸堵塞下水变慢，而意式用户则最怕机器无法磨得足够细或电机因为极细研磨的阻力而卡死停机 29。
+
+## **三、关键数据和次要数据区分**
+
+通过甄别参数的物理意义，可有效避免陷入供应链的“参数虚标”陷阱。以下为电商选品核心与次要参数矩阵：
+
+| 参数名称 | 是否关键 | 对用户体验的影响 | 对转化率的影响 | 对差评风险的影响 | 选品时建议关注的标准 | 是否容易被夸大 |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| 1\. 刀盘类型 | **是** | 决定风味走向（平刀高解析度，锥刀高醇厚度） | 高 | 中 | 意式偏锥刀/特制平刀，手冲偏平刀 | 否 |
+| 2\. 刀盘尺寸 | **是** | 尺寸越大研磨越快，发热越小，风味更纯净 | 极高 | 高 | 平刀至少54mm，主流64mm；锥刀38mm-48mm | 否 |
+| 3\. 刀盘材质及涂层 | **是** | 影响刀盘寿命、摩擦生热及切削效率 | 高 | 中 | 优选高氮钢、钛镀层(TiN)或DLC涂层 31 | 是（普通发黑冒充DLC） |
+| 4\. 研磨档位数量 | 否 | 档位多不代表精度高，主要取决于螺纹螺距 | 中 | 高 | 意式需无级调节或步距\&lt;15μm的微步进 | **极易被夸大** |
+| 5\. 研磨粗细范围 | **是** | 决定产品兼容性（能否兼顾意式和法压） | 高 | 极高 | 必须能达到200微米以下的意式极细度 | 是 |
+| 6\. 研磨均匀度 | **是** | 决定咖啡是否苦涩或酸涩，是核心表现 | 核心 | 极高 | 颗粒分布(PSD)集中，无明显巨石或极细粉 | **极易被夸大** |
+| 7\. 细粉比例 | **是** | 手冲中细粉过多会导致通道堵塞和极度苦涩 | 高 | 高 | 细粉占比应低于10% | 是 |
+| 8\. 转速 RPM | **是** | 高转速导致高噪音、高发热及高细粉率 | 中 | 高 | 优选低转速（\&lt;800 RPM）或变频可调RPM | 是 |
+| 9\. 电机功率 | 否 | 单纯功率大无意义，核心是减速后的扭矩 | 低 | 中 | 家用\&gt;150W即可，关键看电机类型 | 是（虚标峰值功率） |
+| 10\. 扭矩 | **是** | 决定研磨浅烘硬豆时是否会卡转停机 | 高 | 极高 | 堵转扭矩必须足以应付极浅烘焙埃塞豆 | 是 |
+| 11\. 豆仓容量 | 否 | 对于单剂量（Single Dose）玩法无实际意义 | 低 | 低 | 单剂量机型30-50g即可 | 否 |
+| 12\. 粉仓容量 | 否 | 盲摇杯尺寸更重要，需适配意式手柄 | 低 | 低 | 58mm口径接粉杯为行业黄金标准 | 否 |
+| 13\. 单次研磨量 | 中 | 影响单次冲煮的效率 | 中 | 低 | 至少需满足20g（单份意式或手冲标准量） | 否 |
+| 14\. 研磨速度 | 中 | 过快易发热，过慢体验差 | 中 | 中 | 1g-2g/秒为合理的家用速度 | 是 |
+| 15\. 噪音分贝 | **是** | 直接影响清晨使用的家庭和谐 | 高 | 高 | 空转\&lt;65dB，研磨坚硬豆子\&lt;80dB 25 | 是（仅标空转噪音） |
+| 16\. 残粉量 | **是** | 影响每次冲煮克重精准度和风味新鲜度 | 极高 | 极高 | 总残粉\&lt;1g，交换残粉\&lt;0.1g为优秀 21 | **极易被夸大** |
+| 17\. 静电控制 | **是** | 决定出粉口是否飞粉、结块及吧台卫生 | 高 | 高 | 具备等离子发生器或有效物理去静电设计 | 是 |
+| 18\. 防堵粉设计 | **是** | 决定连续研磨意式细粉时机器是否宕机 | 高 | 极高 | 垂直出粉通道、去静电网、短路径设计 | 是 |
+| 19\. 清洁方式 | **是** | 影响维护意愿，长期不洗会导致油脂酸败异味 | 中 | 高 | 附带毛刷，结构上易于清理粉道死角 | 否 |
+| 20\. 可拆卸刀盘 | **是** | 决定能否深度清洁且不改变原对刀零点 | 高 | 高 | 支持免工具拆卸上刀盘或外刀盘 | 否 |
+| 21\. 机身材质 | **是** | 影响质感与共振噪音（金属更稳、更静音） | 高 | 中 | 压铸铝合金或不锈钢优于工程塑料 | 否 |
+| 22\. 产品重量 | 中 | 越重通常共振越小，便携款除外 | 中 | 低 | 家用台式机\&gt;3kg为佳，便携机\&lt;800g | 否 |
+| 23\. 产品尺寸 | 中 | 影响能否放在吊柜下方的厨房台面 | 中 | 低 | 高度最好控制在35cm以内 | 否 |
+| 24\. 供电方式 | 否 | 除了便携机，家用台式机必然是交流电 | 低 | 低 | 110V/220V符合目标国标准即可 | 否 |
+| 25\. 电池容量 | 中 | 决定便携机的单次充电可用频次 | 中 | 中 | ≥800mAh x2串联 32 | 是 |
+| 26\. 续航次数 | 中 | 缓解便携用户的电量焦虑 | 高 | 中 | 满电支持15g研磨20次以上 | 是 |
+| 27\. 是否支持USB-C | 中 | 决定差旅充电的通用性 | 高 | 中 | 必须支持，最好兼容PD快充协议 | 否 |
+| 28\. 安全锁 | 中 | 避免儿童误触或便携机在包内误启动 | 中 | 低 | 物理按键锁或长按启动逻辑 | 否 |
+| 29\. 自动停机 | **是** | 研磨完毕自动感知阻力下降并停机，提升体验 | 高 | 中 | 基于电流感应或阻力感应的智能停机 | 是 |
+| 30\. 屏幕显示 | 否 | 增加成本，容易损坏，且多为非必要信息 | 低 | 中 | 不建议作为研发重点，极简操作更佳 | 否 |
+| 31\. 定时研磨 | 中 | 商用机刚需，家用单剂量机型不需要 | 低 | 低 | 若非按时间出粉的机型，则完全不需要 | 否 |
+| 32\. 重量感应 | 中 | 极高端技术（GBW），入门中端机型易出故障 | 高 | 极高 | 除非技术极度成熟，否则不要碰称重功能 | 是 |
+| 33\. 防滑底座 | 中 | 防止研磨时机身位移和传递震动 | 中 | 低 | 厚实的硅胶或橡胶避震脚垫 | 否 |
+| 34\. 收纳设计 | 否 | 线缆收纳或手柄折叠（便携款） | 中 | 低 | 底部绕线盘或可折叠摇杆 | 否 |
+| 35\. 包装体积 | 否 | 影响头程海运与FBA尾程派送成本 | 中 | 低 | 在保证防震缓冲的前提下尽量紧凑 | 否 |
+
+## **四、关键部件和次要部件区分**
+
+咖啡磨豆器的结构并不复杂，但公差控制和元器件质量直接决定了差评率与退货率。
+
+| 部件名称 | 部件类型 | 重要性 | 对产品性能的影响 | 对成本的影响 | 常见问题 | 选品或验厂时检查重点 |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| 1\. 刀盘 | 核心 | 极高 | 决定切割效率、颗粒分布(PSD)和风味呈现 | 极高(15-30%) | 材质软易钝化、数控加工公差大导致假磨 | CNC加工精度、硬度(HRC\&gt;58)、镀层真实性 |
+| 2\. 刀盘轴承 | 核心 | 极高 | 直接决定主轴同心度，同心度差导致极高细粉 | 高 | 轴向与径向跳动大、轴承异响或生锈 | 双轴承固定设计、使用千分表实测轴心跳动量 |
+| 3\. 电机 | 核心 | 极高 | 提供破碎咖啡豆的扭矩，决定是否卡豆及发热 | 高 | 扭矩不足卡转、碳刷磨损快、高频噪音刺耳 | 直流无刷(BLDC)优先，测试浅烘硬豆连续研磨 29 |
+| 4\. 齿轮组/传动 | 核心 | 极高 | 降速增扭的核心，塑料齿轮易损坏 | 高 | 遇到坚硬异物（如未烘熟的石头豆）扫齿 | 必须为全金属齿轮箱，或具备过载离合保护机制 |
+| 5\. 主控板 | 重要 | 中 | 控制防卡死反转、过载断电、定时及等离子 | 中 | 潮湿环境短路、过热保护阈值设定不当频发死机 | 元器件品牌、防潮防咖啡粉尘涂层（三防漆） |
+| 6\. 电池 | 重要 | 中 | 仅限便携款，决定续航与放电能力 | 中 | 电池鼓包、虚标容量、大电流放电能力弱 | 电芯品牌认证(UL/UN38.3)、充放电循环实测 |
+| 7\. 充电接口 | 重要 | 低 | 决定充电通用性与速度 | 低 | 插拔松动、虚焊导致无法充电 | Type-C母座焊接牢固度、实测PD线材兼容性 |
+| 8\. 豆仓 | 次要 | 低 | 承载咖啡豆，单剂量机种常带防跳豆拨片 | 低 | 坡度太平导致豆子下不去，必须用手拨 | 内壁倾斜角度必须足够陡峭，材质需防静电 |
+| 9\. 粉仓/接粉杯 | 次要 | 低 | 承接咖啡粉，影响转移到冲煮器具的体验 | 低 | 强静电导致粉末吸附在杯壁、尺寸不配意式手柄 | 磁吸定位准度、内部盲角处理、58mm口径适配 |
+| 10\. 粉道 (Chute) | 核心 | 高 | 决定残粉量与飞粉状况 | 中 | 倾角不够或太长导致极严重的堆积死角 | 垂直出粉设计、极短路径、内壁光滑度 |
+| 11\. 调节环 | 重要 | 高 | 决定用户调节刻度时的手感反馈 | 中 | 螺纹松动导致研磨震动时跑刻度 | 螺纹加工公差、阻尼手感、锁定机制可靠性 |
+| 12\. 研磨刻度盘 | 重要 | 中 | 视觉指示，影响日常记录配方的便利性 | 低 | 刻度标识模糊、意式/手冲分区不清晰 | 激光镭雕或高对比度丝印，指示线必须清晰无歧义 |
+| 13\. 外壳 | 次要 | 中 | 提供刚性支撑，减轻共振噪音，提升视觉溢价 | 中 | 廉价塑料壳导致共振噪音极大、接缝不齐 | 金属压铸件占比、表面阳极氧化或喷塑工艺处理 |
+| 14\. 底座 | 次要 | 低 | 重心稳定作用 | 低 | 底座过轻导致按下开关时机身倾倒 | 内部配重铁块设计、整体重心分布 |
+| 15\. 防滑垫 | 次要 | 低 | 减震抗移位 | 极低 | 橡胶老化发硬发粘、隔音减震效果差 | 硅胶材质、足够的厚度与抓地力 |
+| 16\. 清洁刷 | 次要 | 低 | 影响日常维护体验 | 极低 | 掉毛严重、刷毛过软无法扫除结块咖啡粉 | 猪鬃毛或高硬度尼龙毛、握把人体工学 |
+| 17\. 密封圈 | 重要 | 中 | 提供气吹（Bellows）的密封性，防止粉尘外溢 | 低 | 老化开裂、密封不严导致气吹漏气失效 | 硅胶耐疲劳开裂测试、气密性实测 |
+| 18\. 安全锁结构 | 重要 | 中 | 防止儿童误触启动 | 低 | 逻辑复杂导致正常使用受阻 | 机械微动开关或软件长按解锁逻辑的合理性 |
+| 19\. 显示屏 | 次要 | 低 | 提示电量或研磨时间 | 中 | 高温高湿下屏幕进水汽、背光不均匀 | LCD/OLED组装密封性、可视角度 |
+| 20\. 按键 | 次要 | 低 | 交互入口 | 低 | 按键回弹无力、寿命短、位置反人类（如在侧后方） | 寿命测试（至少10万次按压）、防水防粉尘设计 |
+| 21\. 包装材料 | 次要 | 中 | 防止重型机器在长途海运及尾程派送中摔坏偏心 | 低 | 内部无珍珠棉支撑导致刀盘轴心在运输中震歪 | EPE珍珠棉全包裹设计、ISTA 3A跌落测试要求 |
+| 22\. 说明书 | 次要 | 低 | 降低新手客服咨询量和因为误操作导致的差评 | 低 | 缺少刻度参考建议、清洁拆解步骤不清晰 | 丰富的图文教程，提供主流咖啡豆的建议刻度基准 |
+| 23\. 配件包 | 次要 | 低 | 提升开箱惊喜感 | 中 | 配件劣质拉低整体产品形象 | 提供气吹、RDT喷壶、替换保险丝或垫片（Shim） |
+
+## **五、竞品研究**
+
+深入剖析目前市场表现优异或具代表性的14款产品，以洞察成功逻辑、发掘痛点并指导避坑 12。
+
+### **1\. Baratza Encore**
+
+* **产品定位与用户**：经典的家用入门级全能磨豆机，面向新手和预算有限的手冲用户。  
+* **核心卖点与价格**：耐用性口碑极佳，维修配件极其容易购买。价格在$150左右。  
+* **刀盘与调节**：40mm不锈钢锥刀，40档阶梯式调节。  
+* **好评与差评**：好评在于皮实耐用、客服出色。差评集中在高频刺耳的塑料共振噪音、细粉较多导致手冲后段苦涩，以及完全无法研磨意式（ESP版本虽改善了意式微调，但依然存在刻度漂移问题）6。  
+* **借鉴价值**：不建议在结构上模仿（落后的塑料齿轮减速箱容易扫齿），但应学习其易于拆解维修的模块化理念。
+
+### **2\. Fellow Opus**
+
+* **产品定位与用户**：兼顾意式和手冲的家用高颜值入门磨豆机。  
+* **核心卖点与价格**：极简美学设计，内置防静电技术，号称全能研磨。价格约$195 35。  
+* **刀盘与调节**：40mm六星锥刀，内外双重调节环（宏观与微调）。  
+* **好评与差评**：好评在于工业设计极佳、声音相对安静。差评极为致命：残粉量极大（高达1-3克），微调逻辑极度反人类（需拆下料斗进行内部微调，且刻度数学计算复杂），静电防飞粉模块需频繁清理否则会完全失效导致乱飞 26。  
+* **借鉴价值**：外观设计和品牌营销极佳，但内部粉道和微调工程设计绝对要避免模仿。
+
+### **3\. Fellow Ode Gen 2**
+
+* **产品定位与用户**：专注于手冲及滴滤咖啡的中高端家用平刀磨豆机。  
+* **核心卖点与价格**：64mm平刀，自动停机，防静电等离子针，无意式功能。价格约$345 9。  
+* **好评与差评**：好评如潮，Gen 2解决了初代刀盘磨不细和静电乱飞的致命痛点，工作流极其优雅顺畅 12。差评主要在于豆仓坡度不够，导致部分大颗粒浅烘焙豆子下落不畅，需用手拍打 7。  
+* **借鉴价值**：**极高**。其等离子防静电设计、磁吸粉杯交互、以及清晰的细分定位（专注手冲、果断舍弃意式）是教科书级别的产品定义。
+
+### **4\. Timemore (泰摩) Chestnut 系列 &amp; Sculptor**
+
+* **产品定位与用户**：Chestnut (C2/C3)主打极致性价比的入门手摇；Sculptor (064/078)主打发烧友的平刀电动市场 37。  
+* **好评与差评**：C2/C3以铝合金机身和不锈钢磨芯降维打击了Hario的陶瓷磨芯，好评在质感和性价比。Sculptor好评在于极其出色的无刷电机质感和专利“涡轮刀盘”带来的极致风味。差评在于Sculptor预售发货极慢，早期批次按键手感不佳 34。  
+* **借鉴价值**：全金属机身带来的高级感，以及利用Kickstarter进行爆款众筹的营销策略。
+
+### **5\. 1Zpresso 系列 (如K-Ultra, ZP6)**
+
+* **产品定位与用户**：手摇磨豆机中的旗舰性能产品，面向追求极致风味和工作流的发烧友。  
+* **核心卖点与价格**：外部精细调节环设计，磁吸粉杯，极致同心度。价格在$150-$250 39。  
+* **好评与差评**：ZP6被奉为手冲“茶感”风味的极致，K-Ultra的全能性和交互手感无可挑剔。极少数差评认为体积较大、重量过重不适合便携 40。  
+* **借鉴价值**：**极高**。其外部调节环的段落感（Click）和磁吸交互体验是提升产品溢价的法宝。
+
+### **6\. Comandante C40**
+
+* **产品定位与用户**：手冲赛事的信仰级手摇磨豆机。  
+* **好评与差评**：德国制造的信仰，研磨分布极佳。差评在于价格过于昂贵（$250+），且仍采用不便的底部内部调节机制，同时品牌因四处起诉专利侵权而在部分论坛引起反感 4。  
+* **借鉴价值**：刀盘的高氮钢材质硬化工艺值得学习，但产品形态已显老旧，性价比已被中国供应链全面超越。
+
+### **7\. Hario Skerton**
+
+* **产品定位与用户**：曾经的新手入门标配，价格极低（\&lt;$40）。  
+* **核心配置**：陶瓷锥刀，玻璃底罐。  
+* **差评原因**：研磨极其耗时（浅烘豆简直是噩梦），中轴无固定导致晃动严重，粗细极度不均（大量巨石和细粉） 42。  
+* **借鉴价值**：**完全属于时代眼泪，绝对不要开发此类陶瓷芯无轴承固定产品**。
+
+### **8\. Breville Smart Grinder Pro (SGP)**
+
+* **产品定位与用户**：面向家庭一体化咖啡体验的用户，常与同品牌意式机搭配。  
+* **核心卖点与价格**：数字屏幕显示，按时间精准定量出粉，丰富的杯量预设。价格约$200 43。  
+* **好评与差评**：界面友好，操作直观。差评在于残粉非常严重，锥刀导致细粉偏多，研磨浅烘焙硬豆时电机容易卡死，且数字定时随着豆仓豆量减少会变得极不准确 44。  
+* **借鉴价值**：UI交互界面优秀，但作为单品磨豆机的核心竞争力不足。
+
+### **9\. OXO Brew Conical Burr Grinder**
+
+* **产品定位与用户**：追求一键出粉的日常美式滴滤/法压壶用户 46。  
+* **好评与差评**：带有一体化电子秤（按克重研磨），方便。差评在于防静电极差，磨粉弄得满台面都是，且细粉超标，完全不适合做高品质手冲 46。  
+* **借鉴价值**：按重量研磨（GBW）对普通消费者极具吸引力，但对供应链称重模块的抗震算法要求极高。
+
+### **10\. KitchenAid Burr Grinder / 11\. Cuisinart Burr Grinder**
+
+* **分析**：这两款代表了传统美系小家电品牌的思路。Cuisinart价格极低（$50），但采用的是“假平刀”（类似铁疙瘩打碎豆子），噪音如同喷气式飞机起飞，极易因为难吃和噪音被退货 6。KitchenAid颜值复古，但研磨素质同样落后于时代 48。  
+* **结论**：除了壳子和品牌logo，内部结构对现代跨境电商选品毫无借鉴意义。
+
+### **12\. Varia VS3**
+
+* **产品定位与用户**：单剂量意式/手冲全能高颜值电动锥刀。  
+* **好评与差评**：航空铝一体压铸机身，极美的外观，全金属齿轮箱（Gen 2）。差评在于Gen 1采用塑料齿轮大面积损坏，且为了静音牺牲了研磨速度（38mm锥刀磨一份意式需要近40秒） 49。  
+* **借鉴价值**：金属质感与工业设计完美契合现代家居，是非常成功的视觉差异化案例。
+
+### **13\. DF64 (Turin/G-Iota)**
+
+* **产品定位与用户**：64mm平刀单剂量性价比之王。  
+* **核心卖点与价格**：支持更换SSP刀盘，附带气吹实现零残粉。价格约$350-$400 9。  
+* **好评与差评**：以极低价格提供高水准风味解析度。差评集中在品控极不稳定（抽盲盒）、出厂对刀极差需要用户自行加垫片（Shimming）对齐、电源键位置反人类、以及丑陋的字体排版 12。  
+* **成功底层逻辑**：精准切中了“高端平刀市场价格虚高”的痛点，用“大力出奇迹”的组装件提供了硬核性能。  
+* **借鉴价值**：其64mm平刀生态极具吸引力，若新品牌能解决其品控、对刀和静电痛点，将直接收割该市场。
+
+### **14\. Kingrinder (汉匠) 系列**
+
+* **分析**：作为1Zpresso的平替版本，K6等型号以$100左右的价格提供了外部调节和优异的研磨素质 46。是目前高性价比手摇的王牌。缺点是整体重量过大，握持感略显粗笨。
+
+## **六、用户评论和差评挖掘**
+
+通过深入挖掘Reddit (r/espresso, r/pourover)、YouTube及Amazon用户评论，咖啡磨豆器的真实痛点可以被精准定位 6。
+
+### **1\. 高频好评与差评关键词**
+
+* **高频好评关键词**：Low retention (低残粉)、Quiet/Silent (安静)、Clarity (风味清晰)、Heavy/Sturdy/Solid (有分量/做工扎实)、Anti-static (防静电效果好)、Stepless (无级调节顺滑)、Easy to dial-in (容易寻找刻度)。  
+* **高频差评关键词**：Messy/Static (静电乱飞/脏乱差)、Choking/Clogged/Stalled (卡豆/电机堵死停转)、Loud/Screaming/Jet engine (噪音如飞机起飞般刺耳)、Inconsistent/Boulders (粗细极度不均/有巨石颗粒)、Wobbly burrs (刀盘晃动偏差)、Exchanged retention (陈旧残粉污染新豆)。
+
+### **2\. 导致退货与低星评价的常见原因**
+
+* **“灾难性”的桌面清洁（静电与飞粉）**：很多用户评价提到“每天早上磨完咖啡都需要用吸尘器清理台面”。没有防静电设计的机器，粉末会像吸铁石一样吸附在出粉口及机器外壳，不仅脏乱，还导致实际粉量严重亏损 36。  
+* **灾难性的噪音**：廉价的直流有刷电机配合轻薄的空心塑料外壳，会产生极高频的共振噪音。很多差评直接指出“它唤醒了整栋楼的人” 6。  
+* **致命的通道卡死（Choking）**：在研磨密度极高的浅烘焙咖啡豆，或是进行意式极细研磨时，由于电机扭矩不足或出粉道设计存在阻碍，导致咖啡粉完全卡死在粉道内，机器电机停转并发出异响 21。  
+* **刻度漂移**：设定好的意式极细刻度，在研磨震动中调节环松动，导致粉越来越粗，萃取彻底失败流速崩溃 12。
+
+### **3\. 用户付费意愿与功能感知**
+
+* **愿意多付钱的功能**：真正起作用的等离子防静电发生器（Ionizer）；保证0.1克以内残粉的直落粉道与高品质硅胶气吹（Bellows）；无刷静音电机；可兼容第三方SSP高端刀盘的通用卡槽；免工具快拆且不丢零点的清洁结构 7。  
+* **觉得是鸡肋的功能**：不准的内置电子秤（极易受震动干扰）；华而不实的LED彩色屏幕（徒增成本且易坏）；连接不稳定且功能匮乏的手机App互联；宣称“100+档位”但实际上只是螺距极大刻度盘的文字游戏 28。
+
+### **4\. 用户群体的核心差异**
+
+* **新手 vs 发烧友**：新手用户关注“不用懂太多就能用”、好清理、不占空间、以及颜值是否搭配装修。发烧友拿着放大镜审视出粉的颗粒分布（PSD）、0.1克的交换残粉、刀盘的同心度公差（甚至用千分表去测主轴径向跳动）51。  
+* **手冲 vs 意式**：手冲用户最忌讳产生过多细粉，细粉会像泥巴一样堵塞滤纸，导致水流不下去，咖啡严重过萃发苦 30。意式用户则最怕机器无法磨得足够细、或者调节档位不够密（Stepped）导致无法找到完美的萃取甜区（Sweet Spot），以及怕极细粉堵塞机器粉道 20。
+
+### **5\. 用户痛点分级应对策略**
+
+1. **必须解决的问题 (Deal-Breakers)**：刀盘同心度偏差（解决颗粒不均）、强大的防静电机制（离子针）、坚固的金属螺纹调节结构（解决刻度跑偏）。如果这些做不好，必然面临海量退货。  
+2. **形成差异化的问题 (Value-Adds)**：可快拆清洗且绝对不丢失零点对刀的专利结构、超静音无刷电机（BLDC）、自带高品质气吹配合极短出粉道实现真正的零残粉。  
+3. **需内容教育解决的问题**：研磨极浅烘焙豆子必须缓慢投入（Slow feeding）以防卡豆；定期进行深度清理的步骤；锥刀和平刀风味取向的区别。这些必须在说明书和官方YouTube教程中清晰展示。  
+4. **不值得投入成本解决的问题**：给家用机器加上笨重且误差大的称重出粉模块（GBW）、开发毫无必要的手机端智能App互联。
+
+## **七、产品机会分析**
+
+基于全球咖啡电商市场的发展现状与供应链成熟度，对11个常见选品方向进行评估与打分（1-10分，10分为最优）：
+
+| 产品方向 | 市场需求 | 竞争强度 (反向为优) | 差异空间 | 供应链 | 物流度 | 售后风险 (反向为优) | 利润空间 | 品牌潜力 | 新手友好 | 总推荐度 |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| 1\. 入门级电动锥刀 | 9 | 3 | 4 | 9 | 7 | 6 | 4 | 5 | 4 | 中 |
+| 2\. 高性价比手摇 | 8 | 4 | 5 | 10 | 9 | 8 | 5 | 5 | 6 | 中 |
+| **3\. 便携式电动磨豆器** | **8** | **6** | **8** | **8** | **9** | **6** | **7** | **8** | **7** | **高** |
+| 4\. 意式入门平刀 (如DF54) | 8 | 5 | 7 | 6 | 6 | 5 | 7 | 8 | 4 | 中高 |
+| **5\. 专属手冲静音平刀** | **7** | **7** | **9** | **6** | **6** | **7** | **8** | **9** | **5** | **高** |
+| **6\. 高端零残粉单剂量平刀** | **8** | **7** | **9** | **5** | **5** | **6** | **9** | **9** | **3** | **极高** |
+| 7\. 低残粉磨豆器(笼统概念) | 7 | 4 | 5 | 7 | 6 | 6 | 6 | 6 | 5 | 中 |
+| 8\. 易清洁磨豆器 | 6 | 5 | 6 | 7 | 7 | 7 | 5 | 6 | 5 | 中 |
+| 9\. 小户型厨房磨豆器 | 7 | 4 | 6 | 8 | 8 | 7 | 5 | 6 | 6 | 中 |
+| 10\. 露营便携手摇 | 6 | 5 | 5 | 9 | 10 | 8 | 4 | 4 | 7 | 低 |
+| 11\. 礼品型套装 (带壶等) | 7 | 3 | 4 | 8 | 4 | 5 | 6 | 3 | 6 | 低 |
+
+### **最推荐的 3 个选品方向及深度理由**
+
+**方向一：高端零残粉单剂量平刀磨豆机 (Premium 64mm Single Dose Flat Burr)**
+
+* **理由**：踩中“家庭咖啡馆”消费升级的巨大红利。DF64系列虽然火爆，但受制于粗糙的工业设计、糟糕的电源键位置和极差的出厂品控对刀（Alignment），给新品牌留下了巨大的“体验升级”空间 12。采用行业通用的64mm平刀尺寸，用户不仅认知度高，且允许发烧友后期自行购买SSP刀盘升级，具有极强的社交货币和极客属性 7。定价在$299-$399区间，能支撑极为丰厚的单品毛利和营销推广费用。如果能彻底解决静电、对刀和噪音痛点，将直接在这个价格带封神。
+
+**方向二：便携式电动锥刀磨豆机 (Portable Electric Conical Burr Grinder)**
+
+* **理由**：精准切中露营文化和“厌恶手摇但需要出行”用户的痛点。目前市场上的低价便携机多为劣质陶瓷刀盘，而采用顶级不锈钢/钛镀层38mm七角锥刀结合高扭矩减速电机的产品（如OutIn Fino）才刚刚开始展露头角 11。该方向产品体积小，头程海运与FBA物流成本极低。由于中国华南地区在“小微减速电机+锂电池组+CNC五金刀盘”的供应链高度成熟且具备世界级优势，非常适合作为新卖家入局跨境电商的低风险切入点。
+
+**方向三：专注于手冲的静音立式平刀磨豆机 (Filter-Focused Quiet Flat Grinder)**
+
+* **理由**：市场上存在大量“只喝黑咖啡/手冲，绝对不碰意式”的用户。Fellow Ode的爆火证明了这一垂直细分市场的巨大潜力 12。如果新产品能打造出极具家居美学的极简外观、采用无刷直流电机（BLDC）实现极度静音、配备大尺寸平刀和千万级等离子防静电发生器，并果断在宣传中“放弃意式功能以换取极致手冲分布”，定价在$150-$250区间，将对Baratza Encore等塑料感极强、噪音大且细粉多的老旧霸主竞品造成降维打击。
+
+## **八、产品定义建议**
+
+基于上述研究，本文选择极具爆发潜力的\*\*【高端零残粉64mm单剂量平刀磨豆机】\*\*进行详细的产品定义指导：
+
+1. **推荐产品类型**：64mm平刀单剂量电动磨豆机（64mm Flat Burr Single Dose Grinder）。  
+2. **推荐目标人群**：家用升级用户、追求风味解析度的Prosumer（专业消费者）、厌倦了高残粉传统商业机的咖啡发烧友。  
+3. **推荐价格带**：**$299 \- $399**。避开低端红海，依靠工业设计、防静电技术和免工具维护体验获取品牌溢价，对标Fellow Ode Gen 2和入门版Niche Zero。  
+4. **核心卖点**：“出厂即完美对刀（Pre-aligned out of box）”；百万级双极等离子发生器（无静电无飞粉）；磁吸直落式短粉道（极低交换残粉\&lt;0.1g）；BLDC无刷静音电机；快拆上刀盘清洁且不丢零点。  
+5. **必须具备的功能**：大尺寸无级调节拨盘（段落感顺滑）；标准64mm刀盘卡槽（完全兼容第三方SSP刀盘）；防跳豆硅胶/金属盖；按压式高回弹硅胶气吹（Bellows）；一键启动配以智能阻力感应自动停机功能 7。  
+6. **可以舍弃的功能**：大容量储豆仓（Hopper）、定时定量研磨旋钮、花哨的LCD显示屏、称重模块、蓝牙/WiFi互联功能。纯粹的单剂量工作流不需要这些增加故障率的累赘。  
+7. **建议重点优化的部件**：  
+   * **主轴与内框座**：升级为双端轴承高刚性固定，轴向/径向跳动必须严格控制在0.02mm以内，这是碾压竞品的底气 58。  
+   * **粉道斜率与离子针位置**：出粉道优化至与水平面成75-80度倾角（近乎垂直），离子针安装在出粉口最末端，实现重力与静电中和的双重下粉 26。  
+   * **调节环**：采用航空级铝合金切削，内部加入特氟龙阻尼环，实现类似高端单反镜头对焦环的丝滑手感，提升情绪价值。  
+8. **建议外观风格**：极简斯堪的纳维亚风格（北欧风）或复古硬核工业风。机身采用航空铝压铸，表面阳极氧化或高级细喷砂哑光处理，辅以少量胡桃木或阳极亮面金属点缀开关或盖子。  
+9. **建议包装方案**：高密度EPE珍珠棉全包裹防震设计（由于整机重达4-5kg，极易在FBA物流跌落中震歪刀盘轴心），外部采用环保加厚牛皮纸箱配以极简高级线稿UI，彰显环保与专业属性 59。  
+10. **建议配件清单**：CNC铝合金磁吸盲摇杯（58mm，完美适配意式手柄）、高品质猪鬃木柄清洁刷、备用硅胶挡片/保险丝、金属小水壶（RDT用）、质检员手写签名的“对刀校准证书”。  
+11. **建议质检标准 (QC)**：100%全检开机异响与同心度；空转噪音均值\&lt;65dB；深烘豆研磨静电测试（观察出粉口挂粉量）；2米高度六面跌落测试后主轴不偏移 60。  
+12. **建议供应商筛选标准**：必须具有为欧美知名家电品牌（如Breville、Delonghi）代工经验的华南/华东工厂；具备自主的精密五金CNC车间（外包五金极易导致公差失控）；具备完善的声学消音实验室和三坐标测量仪 61。  
+13. **建议首批采购数量**：500 \- 800台。足够进行海运摊薄运费，且不会造成严重的早期开模和品控隐患库存。  
+14. **建议测试样品数量**：至少索要 5 台 T1/T2 阶段工程样机。2台发给外部咖啡KOL进行极限折磨测试（浅烘极细研磨测卡豆），3台在内部进行连续100次研磨寿命与发热测试。  
+15. **建议主图和详情页表达重点**：主图呈现“刀盘结构爆炸图”或“粉末如瀑布般顺滑落入粉杯且周围一尘不染的动态GIF”；详情页强调“0.1g Zero Retention”、“Ion Beam Anti-Static”、“Whisper Quiet BLDC Motor”。切忌使用廉价渲染图，必须实拍。
+
+## **九、关键卖点提炼 (针对电商A10算法与转化率优化)**
+
+基于消费者心理与电商关键词优化，为不同圈层提炼直击痛点的高转化卖点 63。
+
+### **1\. 面向新手用户的卖点**
+
+* **用户痛点**：害怕操作复杂、不会调粗细；讨厌磨完咖啡台面上到处是乱飞的粉末，清理极其麻烦 36。  
+* **产品解决**：“百万级负离子防静电技术（Ion Beam Technology）”，消除静电，粉末直落杯中，实现“Mess-Free”体验。  
+* **真实关键性**：极度真实，直接解决每天早晨的清理焦虑 23。  
+* **容易被复制吗**：内置离子发生器需要开模和电路设计，门槛中等，不易被公模烂大街产品快速抄袭。  
+* **适合放主图吗**：**非常适合**。用对比图展示（左边满天飞粉 vs 右边一尘不染落入杯中）。  
+* **适合放标题吗**：适合。核心关键词：Anti-Static Coffee Grinder, Mess-Free。  
+* **适合放详情页吗**：用GIF动图展示粉末直落的丝滑感，直击灵魂。
+
+### **2\. 面向手冲用户的卖点**
+
+* **用户痛点**：细粉（Fines）过多像泥巴一样堵塞滤纸，导致水流通道堵死，后段过萃，咖啡又苦又涩 30。  
+* **产品解决**：“64mm专业平刀 \+ 极窄粒径分布（Unimodal PSD）”，大幅降低极细粉比例，保留花果香气的极致清晰度。  
+* **真实关键性**：手冲核心灵魂，极度真实。  
+* **容易被复制吗**：极难。刀盘几何设计与CNC精密加工是核心壁垒。  
+* **适合放主图吗**：适合放在副图第二张。展示刀盘的高级金属光泽。  
+* **适合放标题吗**：适合。核心关键词：64mm Flat Burr, Pour Over, High Clarity。  
+* **适合放详情页吗**：展示咖啡粉在Kruve筛粉器下的均匀度数据图表，以及清澈透亮的咖啡液倒入玻璃杯的特写。
+
+### **3\. 面向意式用户的卖点**
+
+* **用户痛点**：找不到合适的“甜区”刻度，微调时跑刻度；换一种豆子因为旧粉残留在机器里，导致第一杯必须倒掉（浪费昂贵的咖啡豆） 20。  
+* **产品解决**：“真无级微调（True Stepless）” \+ “零死角直落粉道与气吹（\&lt;0.1g Exchanged Retention）”，所见即所得。  
+* **真实关键性**：意式玩家的绝对刚需。  
+* **容易被复制吗**：需要极高精度的全金属传动螺纹与极短粉道工程设计，复制难度高。  
+* **适合放主图吗**：适合在副图中展示无级刻度盘的特写。  
+* **适合放标题吗**：适合。核心关键词：Single Dose Espresso Grinder, Zero Retention, Stepless。  
+* **适合放详情页吗**：一刀未剪的视频实测：投入18.0g咖啡豆，按下气吹，称重产出18.0g，证明真正的零残粉。
+
+### **4\. 面向露营和旅行用户的卖点（适用于便携款）**
+
+* **用户痛点**：手摇太累太耗时；带电池的没磨几次就没电，且充电慢；塞在包里重且容易压坏 11。  
+* **产品解决**：“航空铝合金机身仅重690g \+ 38mm高硬度不锈钢锥刀快速切削 \+ Type-C PD快充超长续航”。  
+* **真实关键性**：户外场景的刚需。  
+* **容易被复制吗**：容易被低端公模复制，但采用真材实料高硬度刀盘的成本壁垒在。  
+* **适合放主图吗**：适合。展示产品与矿泉水瓶的大小对比。  
+* **适合放标题吗**：适合。核心关键词：Portable Electric Grinder, Type-C, Camping Travel。  
+* **适合放详情页吗**：展示在雪山、森林中轻松单手一键研磨咖啡的Lifestyle场景图。
+
+### **5\. 面向送礼场景的卖点**
+
+* **用户痛点**：送礼怕显得廉价，怕收礼人不会用，怕外观老气跟不上现代家居审美。  
+* **产品解决**：“极简博物馆级工业设计 \+ 沉甸甸的金属奢华质感 \+ 环保高档礼盒包装”。  
+* **真实关键性**：情绪价值与社交货币的刚需。  
+* **容易被复制吗**：外观设计与包装材质容易被模仿，需尽早注册外观设计专利（Design Patent） 65。  
+* **适合放主图吗**：适合在副图展示精美的开箱包装和配件铺开阵列图。  
+* **适合放标题吗**：适合在节假日加上前缀。Ideal Gift for Coffee Lovers, Premium Design。  
+* **适合放详情页吗**：强调作为厨房艺术品（Art piece on countertop）的定位，融入高端开放式厨房的实景图。
+
+## **十、避坑清单 (风险控制与平台合规)**
+
+在跨境电商中，咖啡磨豆器属于高客单价、重售后、发烧友众多的敏感类目。一旦踩坑，不仅损失惨重，甚至面临Listing被下架或诉讼风险 66。
+
+1. **参数虚标与“假刀盘”**：最容易被KOL拆穿的坑。几十美金的机器宣称拥有“专业平刀可做意式”，实则采用极浅齿距的劣质冲压铁片或陶瓷盘（俗称Ghost teeth/Fake Burrs），导致用户完全无法萃取意式浓缩，招致海量1星差评 16。  
+2. **静电和残粉问题被掩盖**：出厂前未用极深烘焙（出油严重）咖啡豆进行极限测试，导致实操中静电吸附将出粉道完全堵死，电机空转并烧毁 21。  
+3. **刀盘同心度偏差失控**：这是组装工艺的灾难。供应商加工公差过大或装配不当，导致外刀盘与内刀盘不平行（Burr Misalignment）。磨盘一侧摩擦会导致金属碎屑混入咖啡中，并发出品质极差的刺耳金属声，直接导致平台介入停售 54。  
+4. **低价有刷直流电机的短命**：为了省成本使用廉价碳刷电机，在连续研磨极硬浅烘焙豆（如高海拔埃塞俄比亚极浅烘）时，电机过载发热烧毁。必须采用无刷电机（BLDC）并设置合理的热保护熔断阈值 29。  
+5. **包装不达标导致的长途运输损坏**：由于机器内部电机和刀盘自重极大（3-5kg），如果内部防震缓冲（如发泡胶或劣质珍珠棉）不足，在FBA尾程派送的跌落中，极易导致主轴偏心甚至底座断裂 60。  
+6. **意式研磨能力的虚假宣传**：电机扭矩不够却号称能磨意式，结果用户调到最细档位后，放豆子进去电机直接卡死（Choking），不仅体验极差，更会损坏电路板 53。  
+7. **调节环松动与刻度漂移**：采用塑料螺纹或缺乏阻尼锁定的刻度调节机制。研磨震动时，刻度自动跑偏，粗细越来越大，萃取直接报废 12。  
+8. **专利与外观侵权风险**：抄袭风险极高。例如，直接采用德国Comandante C40标志性的七角刀盘几何结构，或是电动磨豆机完全像素级抄袭Fellow Ode的外观、Weber的盲摇杯设计，极易被竞争对手在亚马逊发起专利侵权投诉（Patent Infringement）直接封店 41。  
+9. **食品级认证缺失**：这是平台合规的底线。美国市场缺少UL 1082安全认证或FDA材料报告，欧洲市场缺少CE或LFGB食品级接触材料检测报告，极易遭到海关扣关或平台审查下架 59。  
+10. **清洁困难引发的异味客诉**：结构设计不合理，导致用户无法拆解清理内部粉仓。咖啡油脂在内部经过一两个月会严重酸败产生异味，引发退货与卫生投诉 26。  
+11. **电池安全与虚标（便携款）**：便携款采用劣质无保护板的锂电芯，缺乏UN38.3认证。大电流放电导致发热甚至存在起火风险，这是跨境电商的绝对红线。  
+12. **劣质气吹（Bellows）漏气或倒吸**：作为单剂量核心配件，廉价气吹容易老化开裂，更致命的是缺乏单向止逆阀设计，导致松手时强大的吸力将咖啡粉尘吸回电机舱内，引发主板短路烧毁 70。  
+13. **供应商样品与大货不一致**：打样时使用进口定制刀盘与优质轴承，大货量产时偷偷换成国产廉价公模刀盘和劣质轴承。防范此坑必须严格执行封样与拆机验货。  
+14. **缺乏备件与售后支持**：咖啡发烧友经常自行拆解机器，极易丢失弹簧、定位钢珠或垫片（Shims）。若包装内不附带备用小零件包，将因为一个小钢珠导致整机被退回。  
+15. **看起来便宜但退货成本惊人**：重达5kg的产品，即使采购价便宜，但高昂的头程运费、FBA配送费加上一旦发生高达10%以上的退货率，将直接导致整个项目陷入严重亏损。决不能做单纯拼低价的重货。
+
+## **十一、供应链和验货建议**
+
+咖啡磨豆机的核心供应链集中在中国华南（电机与五金加工）和长三角地区。为了保证产品能够承受电商发烧友的苛刻测评，必须从源头锁死品质 62。
+
+### **1\. 供应商现场考察核心问题拷问**
+
+* “贵司的核心刀盘是自己开模CNC车洗，还是从哪家外部刀盘大厂（如采购Italmill或定制）拿货？刀盘的淬火硬度（HRC）标准是多少？”  
+* “主轴组件的装配公差是如何控制的？径向跳动标准是否能控制在0.02mm（2丝）以内？”  
+* “传动减速齿轮箱是全金属还是混用了工程塑料？在遇到坚硬的未熟豆或小石子时，是否有过载离合打滑保护机制以免烧毁电机？”  
+* “防静电等离子发生器的寿命是多久？探针位置是否经过了深烘焙出油豆的实际验证？”  
+* “贵厂是否有为欧美知名家电品牌（如Breville、Delonghi或Fellow）代工的经验记录？” 61
+
+### **2\. 必须在合同中明确约定的质量条款**
+
+* “所有食品接触面（刀盘、内腔、接粉杯）材质必须100%通过FDA/LFGB重金属析出与食品安全检测，提供权威第三方（如SGS/TUV）报告。”  
+* “大货的空转噪音均值不得高于双方封样样品的3dB限值。”  
+* “包装必须通过ISTA 3A标准的长途跌落与振动测试（Carton Drop Test），确保主轴与刀盘不发生任何偏斜 60。”  
+* “由于核心零部件（电机/刀盘）导致的批量性退货（\&gt;3%），供应商须承担相应产品的退货损失与FBA仓储费。”
+
+### **3\. 首批订单验货与样品测试实操清单 (Sample Testing Checklist)**
+
+对收到的3到5家供应商工程样品，必须进行极其暴力的极限测试：
+
+* \*\*\*\*：必须亲手拆解上刀盘座。观察：轴承是否有旷量？金属切削边缘是否有毛刺未打磨？主控板（PCBA）是否规范涂抹了三防漆（防潮防咖啡粉尘）？内部走线是否凌乱？ 70  
+* \*\*\*\*：在刀盘边缘涂上干板笔（Marker marker）墨水，将刻度调至刚听见金属摩擦的零点，空转5秒后拆开。检查刀盘上的墨水是否被**均匀**磨掉。如果只磨掉一小块，说明刀盘严重偏心，直接淘汰该供应商 54。  
+* \*\*\*\*：彻底清空机器内部。称取18.0g表面泛满油光、极度干燥的**法式深烘焙咖啡豆**进行研磨。  
+  * 观察出粉口是否如瀑布般顺滑？吧台周围是否有散落飞粉？  
+  * 称量出粉重量，若低于17.5g（\&gt;0.5g残粉），且气吹无效，直接淘汰 21。  
+* \*\*\*\*：调至标准手冲粗细。使用标准Kruve筛粉器筛分10g粉末，测试低于400微米的极细粉占比。优秀平刀的细粉率应严格控制在10%以下 48。  
+* \*\*\*\*：调至意式极细刻度。连续研磨1公斤极度坚硬的**极浅烘焙高海拔埃塞俄比亚咖啡豆**（如不慢速倒豆，直接整包倒入）。  
+  * 监测电机是否卡死停转（扭矩不足）？  
+  * 监测外壳温度是否飙升超过60℃引发安全隐患？  
+  * 观察机器是否能触发热保护断电，以及冷却后能否正常重启 29。
+
+## **十二、最终结论**
+
+为了解答选品立项的终极疑问，基于全量数据与供应链客观事实，得出以下具有极高实操价值的结论：
+
+1. **最推荐做哪一类**：**带等离子防静电离子针的64mm单剂量平刀电动磨豆机（64mm Single Dose Flat Burr Grinder w/ Ionizer）**。它精准踩中了当前“家庭咖啡馆”体验升级的巨大红利，解决了高端市场价格虚高与低端市场体验糟糕的断层痛点。64mm平刀自带极客升级属性（可换SSP刀盘），高客单价能够支撑丰厚的单品利润与站外KOL营销费用 7。  
+2. **不推荐做哪一类**：绝不要碰50美元以下的**刀片式砍豆机**，以及百元以内的**廉价陶瓷芯手摇磨豆机**。这些产品体验极差，深陷低价红海内卷，退货率极高，完全无法建立任何品牌心智资产。  
+3. **推荐产品的核心配置**：64mm定制硬化高氮钢平刀（卡槽必须兼容市面主流SSP刀盘）；大扭矩直流无刷电机（BLDC）；百万级双极等离子发生器（根除静电飞粉）；与水平面呈接近垂直的零死角出粉道；全金属航空铝合金压铸机身；高回弹硅胶气吹（Bellows）。  
+4. **最重要的 5 个关键参数**：  
+   * 主轴与刀盘同心度跳动公差（\&lt;0.02mm）。  
+   * 总残粉量（\&lt;0.5g）与交换残粉量（\&lt;0.1g）。  
+   * 无级微调精度（极细螺距的Stepless adjustment）。  
+   * 空转与负载研磨时的真实噪音分贝（\&lt;75dB）。  
+   * 低于400微米的细粉率占比（Fines %）。  
+5. **最重要的 5 个关键部件**：高硬度精密刀盘组、双固定轴承与高刚性内机架、降速增扭的无刷电机系统、等离子防静电模块组件、阻尼顺滑的步进/无级微调螺母机构。  
+6. **最值得借鉴的 5 个竞品**：  
+   * **Fellow Ode Gen 2**：惊艳的防静电下粉表现、磁吸接粉杯的交互体验与极简工业设计 12。  
+   * **Niche Zero**：完美的单剂量工作流、近乎零残粉的极致体验与木质复古的审美溢价 9。  
+   * **DF64 Gen 2**：依靠64mm刀盘生态建立的极高性价比与发烧友可玩性护城河 7。  
+   * **Timemore Sculptor 064S**：无刷电机的高级质感与转速可调（RPM）带来的极致风味把控 34。  
+   * **1Zpresso K-Ultra**：精密的外部调整环段落感（Click）与顶尖的CNC金属加工质感 39。  
+7. **最应该避免模仿的竞品特征**：DF64早期的劣质电源按键位置和品控如同抽盲盒；Baratza Encore的廉价塑料外壳共振噪音与落后的齿轮传动；Fellow Opus令人崩溃的高残粉、高静电以及需要做数学题般反人类的内部微调环设计 12。  
+8. **这个选品方向的主要风险**：核心风险在于**供应链的精密机械加工能力不足**，导致同心度发生微小偏差引发客诉；**长途跨境物流颠簸**导致出厂调对好的刀盘在途中出现偏斜脱臼；防静电离子针模块在高温高湿环境下失效带来的飞粉乱象客诉飙升。  
+9. **新卖家的差异化突破口**：打透\*\*“出厂即完美（Ready out of the box）”\*\*的心智。在产品文案和视频中，重点强调出厂前由人工进行千分表对刀校准，免除极客用户买回机器后还需自行加垫片（Shimming）的烦恼；解决“防静电与零残粉”这两项最直观的痛点；通过极致顺滑的开箱、磁吸交互与免工具快拆清洁体验，建立新品牌的溢价护城河。  
+10. **结论置信度**：**高**。本报告并非基于厂商公关通稿，而是深度交叉验证了全球咖啡产业链上下游数据（6.5% CAGR）、Reddit (r/espresso, r/pourover) 等数十个硬核发烧友论坛的长文讨论、主流权威评测（如James Hoffmann、Lance Hedrick）的拆机结论以及电商平台的真实退货率与一星差评数据。逻辑闭环完整，推论具备极强的市场实操落地与风险规避价值。
+
+#### **引用的著作**
+
+1. Coffee Grinder Market Research Report 2034 \- Dataintelo, 访问时间为 四月 25, 2026， [https://dataintelo.com/report/global-coffee-grinder-market](https://dataintelo.com/report/global-coffee-grinder-market)  
+2. Household Coffee Grinding Machines Market Size, Share | Industry Report \[2035\], 访问时间为 四月 25, 2026， [https://www.marketgrowthreports.com/market-reports/household-coffee-grinding-machines-market-108741](https://www.marketgrowthreports.com/market-reports/household-coffee-grinding-machines-market-108741)  
+3. Coffee Bean Grinders Market | Global Industry Analysis 2035 \- Business Research Insights, 访问时间为 四月 25, 2026， [https://www.businessresearchinsights.com/market-reports/coffee-bean-grinders-market-101233](https://www.businessresearchinsights.com/market-reports/coffee-bean-grinders-market-101233)  
+4. A Comparison of Most Popular Coffee Hand Grinders in 2025 \- The Golden Brewing, 访问时间为 四月 25, 2026， [https://thegoldenbrewing.com.au/blogs/news/a-comparison-of-most-popular-hand-grinders](https://thegoldenbrewing.com.au/blogs/news/a-comparison-of-most-popular-hand-grinders)  
+5. Ultimate Guide To Coffee Grinders | Cafe Du Monde, 访问时间为 四月 25, 2026， [https://www.cafedumonde.co.uk/academie/guides/ultimate-guide-to-coffee-grinders/](https://www.cafedumonde.co.uk/academie/guides/ultimate-guide-to-coffee-grinders/)  
+6. Please Do Not Cheap Out On Your Electric Grinder : r/Coffee \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/Coffee/comments/z2ad7r/please\_do\_not\_cheap\_out\_on\_your\_electric\_grinder/](https://www.reddit.com/r/Coffee/comments/z2ad7r/please_do_not_cheap_out_on_your_electric_grinder/)  
+7. The 9 Top Burr Coffee Grinders of 2026 | No BS\* Guide &amp; Reviews, 访问时间为 四月 25, 2026， [https://coffeechronicler.com/gear/grinders/](https://coffeechronicler.com/gear/grinders/)  
+8. grinders: complexity vs. clarity : r/JamesHoffmann \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/JamesHoffmann/comments/11gutf4/grinders\_complexity\_vs\_clarity/](https://www.reddit.com/r/JamesHoffmann/comments/11gutf4/grinders_complexity_vs_clarity/)  
+9. The Best Espresso Grinders of 2026 | Entry-level to Expert \- Coffee Bros., 访问时间为 四月 25, 2026， [https://coffeebros.com/blogs/coffee/the-best-espresso-grinders-for-every-price-point-and-skill-level](https://coffeebros.com/blogs/coffee/the-best-espresso-grinders-for-every-price-point-and-skill-level)  
+10. Discover the Ultimate Electric Handheld Coffee Grinders for Every Journey \- ChefsHere, 访问时间为 四月 25, 2026， [https://chefshere.com/top-10-electric-handheld-coffee-grinders-home-travel-2025/](https://chefshere.com/top-10-electric-handheld-coffee-grinders-home-travel-2025/)  
+11. Best Travel Coffee Grinder: Why I Rely on the OutIn Fino Portable Electric Grinder, 访问时间为 四月 25, 2026， [https://www.danielnorris.com/blog/best-travel-coffee-grinder-why-i-rely-on-the-outin-fino-portable-electric-grinder](https://www.danielnorris.com/blog/best-travel-coffee-grinder-why-i-rely-on-the-outin-fino-portable-electric-grinder)  
+12. fellow ode gen 2 VS baratza encore ? : r/JamesHoffmann \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/JamesHoffmann/comments/1pxwz6c/fellow\_ode\_gen\_2\_vs\_baratza\_encore/](https://www.reddit.com/r/JamesHoffmann/comments/1pxwz6c/fellow_ode_gen_2_vs_baratza_encore/)  
+13. Help me choose a grinder please\! 80% pour over, 20% espresso : r/pourover \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/pourover/comments/1h0v0n7/help\_me\_choose\_a\_grinder\_please\_80\_pour\_over\_20/](https://www.reddit.com/r/pourover/comments/1h0v0n7/help_me_choose_a_grinder_please_80_pour_over_20/)  
+14. Compact manual grinder for camping/backpacking? : r/AeroPress \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/AeroPress/comments/vamfu1/compact\_manual\_grinder\_for\_campingbackpacking/](https://www.reddit.com/r/AeroPress/comments/vamfu1/compact_manual_grinder_for_campingbackpacking/)  
+15. Which Burr should I buy? \- df64 coffee grinder, 访问时间为 四月 25, 2026， [https://df64coffee.com/pages/which-model-should-i-buy](https://df64coffee.com/pages/which-model-should-i-buy)  
+16. Amazon Basics Flat Burr : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1q0q72m/amazon\_basics\_flat\_burr/](https://www.reddit.com/r/espresso/comments/1q0q72m/amazon_basics_flat_burr/)  
+17. Coffee Grinder Market Analysis: Stars, Risings, Niches, and Problematic Brands Revealed, 访问时间为 四月 25, 2026， [https://www.indexbox.io/blog/roasted-coffee-usa-brands-2025-1/](https://www.indexbox.io/blog/roasted-coffee-usa-brands-2025-1/)  
+18. Grinder Tiers- Baratza Encore ESP, DF64, Niche Zero : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/16y3w3v/grinder\_tiers\_baratza\_encore\_esp\_df64\_niche\_zero/](https://www.reddit.com/r/espresso/comments/16y3w3v/grinder_tiers_baratza_encore_esp_df64_niche_zero/)  
+19. Coffee Grinder Producing Fines: Troubleshooting Grind Issues Solutions \- Barista Life, 访问时间为 四月 25, 2026， [https://baristalife.co/blogs/blog/grinder-producing-fines](https://baristalife.co/blogs/blog/grinder-producing-fines)  
+20. Grinder recommendation for pour over and espresso \[$1000 cad\] \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1jd3ynq/grinder\_recommendation\_for\_pour\_over\_and\_espresso/](https://www.reddit.com/r/espresso/comments/1jd3ynq/grinder_recommendation_for_pour_over_and_espresso/)  
+21. Misconceptions about retention in grinders : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/11bhine/misconceptions\_about\_retention\_in\_grinders/](https://www.reddit.com/r/espresso/comments/11bhine/misconceptions_about_retention_in_grinders/)  
+22. Wasted almost a year's worth of coffee thanks to over-relying on my grinder's bellows : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1jn3c0y/wasted\_almost\_a\_years\_worth\_of\_coffee\_thanks\_to/](https://www.reddit.com/r/espresso/comments/1jn3c0y/wasted_almost_a_years_worth_of_coffee_thanks_to/)  
+23. New Product: Introducing the Ion Beam \- Acaia, 访问时间为 四月 25, 2026， [https://acaia.co/blogs/news/new-product-introducing-the-ion-beam](https://acaia.co/blogs/news/new-product-introducing-the-ion-beam)  
+24. Ode 2 Gen 2 "Anti static technology" : r/FellowProducts \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/FellowProducts/comments/1j1q53r/ode\_2\_gen\_2\_anti\_static\_technology/](https://www.reddit.com/r/FellowProducts/comments/1j1q53r/ode_2_gen_2_anti_static_technology/)  
+25. Quiet Coffee Grinders? Here are my top picks, 访问时间为 四月 25, 2026， [https://coffeechronicler.com/gear/grinders/best-quiet/](https://coffeechronicler.com/gear/grinders/best-quiet/)  
+26. i knew retention wasn't great… : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1nvybvj/i\_knew\_retention\_wasnt\_great/](https://www.reddit.com/r/espresso/comments/1nvybvj/i_knew_retention_wasnt_great/)  
+27. Coffee Grinder Retention Problems: Solutions And Prevention Tips \- Barista Life, 访问时间为 四月 25, 2026， [https://baristalife.co/blogs/blog/coffee-grinder-retention-issues](https://baristalife.co/blogs/blog/coffee-grinder-retention-issues)  
+28. Global Coffee Grinder Market Size, Growth \- Spherical Insights, 访问时间为 四月 25, 2026， [https://www.sphericalinsights.com/reports/coffee-grinder-market](https://www.sphericalinsights.com/reports/coffee-grinder-market)  
+29. AC vs DC Motors: A Comprehensive Industrial Buyer's Guide to Selection, Efficiency, and Applications, 访问时间为 四月 25, 2026， [https://honestmotor.com/news/ac-vs-dc-motors-industrial-buyer-guide-selection/](https://honestmotor.com/news/ac-vs-dc-motors-industrial-buyer-guide-selection/)  
+30. Why are some hand grinders optimized for espresso while others for pour over? \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/pourover/comments/1dkh0gu/why\_are\_some\_hand\_grinders\_optimized\_for\_espresso/](https://www.reddit.com/r/pourover/comments/1dkh0gu/why_are_some_hand_grinders_optimized_for_espresso/)  
+31. Impact of Burr Coatings on Coffee Grinding Performance and Flavor \- Espresso Outlet LLC, 访问时间为 四月 25, 2026， [https://espressooutlet.com/blogs/news/impact-of-burr-coatings-on-coffee-grinding-performance-and-flavor-a-comprehensive-analysis](https://espressooutlet.com/blogs/news/impact-of-burr-coatings-on-coffee-grinding-performance-and-flavor-a-comprehensive-analysis)  
+32. 8 Best Prosumer Coffee Grinders of 2026, 访问时间为 四月 25, 2026， [https://keurigcoffee.blog/best-prosumer-coffee-grinder/](https://keurigcoffee.blog/best-prosumer-coffee-grinder/)  
+33. Grinder Tier List \- YouTube, 访问时间为 四月 25, 2026， [https://www.youtube.com/watch?v=J88SAecX9vM](https://www.youtube.com/watch?v=J88SAecX9vM)  
+34. Timemore Sculptor 064S Review 2026: Is It Worth the Hype? \- Coffeeness, 访问时间为 四月 25, 2026， [https://www.coffeeness.de/en/timemore-sculptor-064s-review/](https://www.coffeeness.de/en/timemore-sculptor-064s-review/)  
+35. DF64 Gen 2 vs. Varia VS3 Gen 2 \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/DF64/comments/1h750dv/df64\_gen\_2\_vs\_varia\_vs3\_gen\_2/](https://www.reddit.com/r/DF64/comments/1h750dv/df64_gen_2_vs_varia_vs3_gen_2/)  
+36. Fellow Opus Grinder Retention and Static Build-up : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/164dsh0/fellow\_opus\_grinder\_retention\_and\_static\_buildup/](https://www.reddit.com/r/espresso/comments/164dsh0/fellow_opus_grinder_retention_and_static_buildup/)  
+37. Comparison of Timemore hand grinders :: Green Plantation, 访问时间为 四月 25, 2026， [https://www.greenplantation.com/a/comparison-of-timemore-hand-grinders](https://www.greenplantation.com/a/comparison-of-timemore-hand-grinders)  
+38. A Closer Look at the Timemore Grinder Line that Fetched Nearly $5 Million on Kickstarter, 访问时间为 四月 25, 2026， [https://dailycoffeenews.com/2023/05/30/a-closer-look-at-the-timemore-grinder-line-that-fetched-nearly-5-million-on-kickstarter/](https://dailycoffeenews.com/2023/05/30/a-closer-look-at-the-timemore-grinder-line-that-fetched-nearly-5-million-on-kickstarter/)  
+39. The 9 Best Manual Coffee Grinders in 2025 | No \*BS Review, 访问时间为 四月 25, 2026， [https://coffeechronicler.com/gear/grinders/manual/best-manual-coffee-grinder/](https://coffeechronicler.com/gear/grinders/manual/best-manual-coffee-grinder/)  
+40. Why do coffee grinders get terrible online reviews? : r/pourover \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/pourover/comments/1qhu6w3/why\_do\_coffee\_grinders\_get\_terrible\_online\_reviews/](https://www.reddit.com/r/pourover/comments/1qhu6w3/why_do_coffee_grinders_get_terrible_online_reviews/)  
+41. Comandante vs 1zpresso \- public opinion : r/pourover \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/pourover/comments/1gwesnq/comandante\_vs\_1zpresso\_public\_opinion/](https://www.reddit.com/r/pourover/comments/1gwesnq/comandante_vs_1zpresso_public_opinion/)  
+42. Why are metal burr hand grinders so much faster than ceramic burrs and what exactly are advantage of ceramic burrs anymore ? : r/Coffee \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/Coffee/comments/q14inw/why\_are\_metal\_burr\_hand\_grinders\_so\_much\_faster/](https://www.reddit.com/r/Coffee/comments/q14inw/why_are_metal_burr_hand_grinders_so_much_faster/)  
+43. The Best Coffee Grinder | Lab Tested &amp; Ranked \- TechGearLab, 访问时间为 四月 25, 2026， [https://www.techgearlab.com/topics/kitchen/best-coffee-grinder](https://www.techgearlab.com/topics/kitchen/best-coffee-grinder)  
+44. Which one would you chose, Encore ESP vs Breville Smart Grinder Pro. : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1878ujs/which\_one\_would\_you\_chose\_encore\_esp\_vs\_breville/](https://www.reddit.com/r/espresso/comments/1878ujs/which_one_would_you_chose_encore_esp_vs_breville/)  
+45. Why so much hate for breville barista express grinder : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/18y1woi/why\_so\_much\_hate\_for\_breville\_barista\_express/](https://www.reddit.com/r/espresso/comments/18y1woi/why_so_much_hate_for_breville_barista_express/)  
+46. Thoughts on OXO conical burr grinder? : r/pourover \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/pourover/comments/1mhgt9r/thoughts\_on\_oxo\_conical\_burr\_grinder/](https://www.reddit.com/r/pourover/comments/1mhgt9r/thoughts_on_oxo_conical_burr_grinder/)  
+47. The 7 Best Burr Coffee Grinders for Every Kind of Coffee, From Espresso to French Press, 访问时间为 四月 25, 2026， [https://www.thekitchn.com/best-burr-coffee-grinders-23779909](https://www.thekitchn.com/best-burr-coffee-grinders-23779909)  
+48. Best Coffee Grinders 2025 \- Forbes Vetted, 访问时间为 四月 25, 2026， [https://www.forbes.com/sites/forbes-personal-shopper/article/best-coffee-grinder/](https://www.forbes.com/sites/forbes-personal-shopper/article/best-coffee-grinder/)  
+49. DF64 Gen 2 vs Varia VS3 Gen 2 grinder : r/VariaBrewing \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/VariaBrewing/comments/1h751ax/df64\_gen\_2\_vs\_varia\_vs3\_gen\_2\_grinder/](https://www.reddit.com/r/VariaBrewing/comments/1h751ax/df64_gen_2_vs_varia_vs3_gen_2_grinder/)  
+50. Entry Grinder \- Fellow Opus or Varia VS3? \[$300-450 AUD\] : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1glka8q/entry\_grinder\_fellow\_opus\_or\_varia\_vs3\_300450\_aud/](https://www.reddit.com/r/espresso/comments/1glka8q/entry_grinder_fellow_opus_or_varia_vs3_300450_aud/)  
+51. Burr alignment is a game changer : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1cwatmr/burr\_alignment\_is\_a\_game\_changer/](https://www.reddit.com/r/espresso/comments/1cwatmr/burr_alignment_is_a_game_changer/)  
+52. Budget handgrinders: 1zespresso Vs timemore vs K6 : r/Coffee \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/Coffee/comments/197kswo/budget\_handgrinders\_1zespresso\_vs\_timemore\_vs\_k6/](https://www.reddit.com/r/Coffee/comments/197kswo/budget_handgrinders_1zespresso_vs_timemore_vs_k6/)  
+53. DF54 long term review \- major issues : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1evqmua/df54\_long\_term\_review\_major\_issues/](https://www.reddit.com/r/espresso/comments/1evqmua/df54_long_term_review_major_issues/)  
+54. How I fixed the burr alignment issue on my Timemore C2 grinder : r/Coffee \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/Coffee/comments/ih3fc5/how\_i\_fixed\_the\_burr\_alignment\_issue\_on\_my/](https://www.reddit.com/r/Coffee/comments/ih3fc5/how_i_fixed_the_burr_alignment_issue_on_my/)  
+55. OUTIN FINO: Gadget or Best Travel Grinder of 2025? (Full Review) \- YouTube, 访问时间为 四月 25, 2026， [https://www.youtube.com/watch?v=2LwQoSBz7DA](https://www.youtube.com/watch?v=2LwQoSBz7DA)  
+56. OutIn Fino Portable Electric Coffee Grinder Review : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1n2hq1q/outin\_fino\_portable\_electric\_coffee\_grinder\_review/](https://www.reddit.com/r/espresso/comments/1n2hq1q/outin_fino_portable_electric_coffee_grinder_review/)  
+57. Fellow Ode Review 2026: Best Quiet Electric Grinder \- Coffeeness, 访问时间为 四月 25, 2026， [https://www.coffeeness.de/en/fellow-ode-review/](https://www.coffeeness.de/en/fellow-ode-review/)  
+58. Your Coffee Grinder is Probably Misaligned. Here's How to Fix It. \- YouTube, 访问时间为 四月 25, 2026， [https://www.youtube.com/watch?v=FRuTzad9tDA](https://www.youtube.com/watch?v=FRuTzad9tDA)  
+59. 5 Typical Quality Defects in Commercial Coffee Maker and Inspection Checklist (Updated), 访问时间为 四月 25, 2026， [https://aqiservice.com/inspection-for-commercial-coffee-maker/](https://aqiservice.com/inspection-for-commercial-coffee-maker/)  
+60. Coffee Maker On-Site Tests and Inspection Checklist, 访问时间为 四月 25, 2026， [https://coffeemax.com/coffee-maker-on-site-tests-and-inspection-checklist/](https://coffeemax.com/coffee-maker-on-site-tests-and-inspection-checklist/)  
+61. 6 Areas Every Buyer Should Check During a Factory Visit \- InTouch Quality, 访问时间为 四月 25, 2026， [https://www.intouch-quality.com/blog/5-areas-look-factory-visit](https://www.intouch-quality.com/blog/5-areas-look-factory-visit)  
+62. Factory Audit Checklist: 8 Main Stages &amp; Popular Industries \- qcadvisor, 访问时间为 四月 25, 2026， [https://www.qcadvisor.com/blog/factory-audit-checklist/](https://www.qcadvisor.com/blog/factory-audit-checklist/)  
+63. Amazon Keyword Research Guide (2026) | Strategy, Tools &amp; Tips \- Seller Sprite, 访问时间为 四月 25, 2026， [https://www.sellersprite.com/en/blog/amazon-keyword-research-guide](https://www.sellersprite.com/en/blog/amazon-keyword-research-guide)  
+64. The Ultimate Ad Hook Library: 40 Proven Hooks Across Every Format | Branded by Greenville, 访问时间为 四月 25, 2026， [https://brandedby.co/article/the-ultimate-ad-hook-library-40-proven-hooks-example-angles-by-industry](https://brandedby.co/article/the-ultimate-ad-hook-library-40-proven-hooks-example-angles-by-industry)  
+65. Intellectual Property In Coffee: A Global Game Of Clones, 访问时间为 四月 25, 2026， [https://sprudge.com/intellectual-property-in-coffee-a-global-game-of-clones-134766.html](https://sprudge.com/intellectual-property-in-coffee-a-global-game-of-clones-134766.html)  
+66. Ultimate Guide to Product Selection for E-commerce Success \- Importify, 访问时间为 四月 25, 2026， [https://help.importify.com/article/574/ultimate-guide-to-product-selection-for-e-commerce-success](https://help.importify.com/article/574/ultimate-guide-to-product-selection-for-e-commerce-success)  
+67. How to Find the Ideal Motor for Your Coffee or Espresso Machine, 访问时间为 四月 25, 2026， [https://honestmotor.com/technology/choose-coffee-machine-motors-beverage-machine-motors-guide/](https://honestmotor.com/technology/choose-coffee-machine-motors-beverage-machine-motors-guide/)  
+68. US20230017935A1 \- Coffee grinder \- Google Patents, 访问时间为 四月 25, 2026， [https://patents.google.com/patent/US20230017935A1/en](https://patents.google.com/patent/US20230017935A1/en)  
+69. SUN \- UL 1082, Household Electric Coffee Makers and Brewing-Type Appliances \- Intertek, 访问时间为 四月 25, 2026， [https://www.intertek.com/standards-updates/ul-1082-household-electric-coffee-makers/](https://www.intertek.com/standards-updates/ul-1082-household-electric-coffee-makers/)  
+70. Warning when using custom bellows for single dosing : r/espresso \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/1d4agv1/warning\_when\_using\_custom\_bellows\_for\_single/](https://www.reddit.com/r/espresso/comments/1d4agv1/warning_when_using_custom_bellows_for_single/)  
+71. Optimize Your Grinder Maintenance: Static Reduction Insights \- Coffee Crafters, 访问时间为 四月 25, 2026， [https://coffeecrafters.com/coffee-talk/optimize-your-grinder-maintenance-static-reduction-insights/](https://coffeecrafters.com/coffee-talk/optimize-your-grinder-maintenance-static-reduction-insights/)  
+72. Strategic Analysis of the Coffee Industry in 2025: Brewing Innovation, Consumer Psychographics, and Market Evolution, 访问时间为 四月 25, 2026， [https://simplestcoffee.com/strategic-analysis-of-the-coffee-industry-in-2025-brewing-innovation-consumer-psychographics-and-market-evolution/](https://simplestcoffee.com/strategic-analysis-of-the-coffee-industry-in-2025-brewing-innovation-consumer-psychographics-and-market-evolution/)  
+73. DF64 Gen2 vs. Varia VS3 Gen2 for Espresso (70%) and Pourover (30%) \- Reddit, 访问时间为 四月 25, 2026， [https://www.reddit.com/r/espresso/comments/16ul7uz/df64\_gen2\_vs\_varia\_vs3\_gen2\_for\_espresso\_70\_and/](https://www.reddit.com/r/espresso/comments/16ul7uz/df64_gen2_vs_varia_vs3_gen2_for_espresso_70_and/)</pre>
+  </div>
+</div>
+</section>
+
+<script>
+/* ===== Opportunity Table ===== */
+const oppData = [{"name": "入门级电动锥刀", "demand": 9, "comp": 3, "diff": 4, "supply": 9, "logistics": 7, "risk": 6, "profit": 4, "brand": 5, "newbie": 4, "total": "中", "detail": "竞争极度激烈，大卖家垄断。供应链成熟但同质化严重，利润微薄，品牌建设困难。不建议新卖家优先进入。"}, {"name": "高性价比手摇", "demand": 8, "comp": 4, "diff": 5, "supply": 10, "logistics": 9, "risk": 8, "profit": 5, "brand": 5, "newbie": 6, "total": "中", "detail": "供应链极度成熟，物流轻便。但差异空间有限，已被Timemore和1Zpresso等品牌占据主要份额。适合作为补充SKU。"}, {"name": "便携式电动磨豆器 ⭐", "demand": 8, "comp": 6, "diff": 8, "supply": 8, "logistics": 9, "risk": 6, "profit": 7, "brand": 8, "newbie": 7, "total": "高", "detail": "精准切中露营文化和'厌恶手摇但需出行'用户痛点。华南供应链（小微电机+锂电池+CNC刀盘）高度成熟，FBA物流成本极低。新卖家入局低风险切入点。"}, {"name": "意式入门平刀 (如DF54)", "demand": 8, "comp": 5, "diff": 7, "supply": 6, "logistics": 6, "risk": 5, "profit": 7, "brand": 8, "newbie": 4, "total": "中高", "detail": "市场需求旺盛但品控要求极高。DF54长期使用暴露的扭矩不足和品控问题说明此方向技术门槛不低。适合有供应链经验的卖家。"}, {"name": "专属手冲静音平刀 ⭐", "demand": 7, "comp": 7, "diff": 9, "supply": 6, "logistics": 6, "risk": 7, "profit": 8, "brand": 9, "newbie": 5, "total": "高", "detail": "Fellow Ode爆火证明垂直细分潜力巨大。果断放弃意式、专注手冲+BLDC静音+等离子防静电，对Baratza Encore等老旧竞品降维打击。$150-$250定价区间。"}, {"name": "高端零残粉单剂量平刀 ⭐⭐", "demand": 8, "comp": 7, "diff": 9, "supply": 5, "logistics": 5, "risk": 6, "profit": 9, "brand": 9, "newbie": 3, "total": "极高", "detail": "踩中'家庭咖啡馆'消费升级红利。DF64系列火爆但品控差、对刀差、静电严重，留下巨大体验升级空间。64mm刀盘兼容SSP，极客属性极强。$299-$399定价支撑极丰厚毛利。"}, {"name": "低残粉磨豆器(笼统概念)", "demand": 7, "comp": 4, "diff": 5, "supply": 7, "logistics": 6, "risk": 6, "profit": 6, "brand": 6, "newbie": 5, "total": "中", "detail": "概念过于笼统，缺乏清晰的产品定义和差异化切入点。需要进一步聚焦到具体的刀盘类型和场景。"}, {"name": "易清洁磨豆器", "demand": 6, "comp": 5, "diff": 6, "supply": 7, "logistics": 7, "risk": 7, "profit": 5, "brand": 6, "newbie": 5, "total": "中", "detail": "清洁是加分需求而非购买决策的核心驱动力。作为卖点强化可以，但不建议作为产品主打方向。"}, {"name": "小户型厨房磨豆器", "demand": 7, "comp": 4, "diff": 6, "supply": 8, "logistics": 8, "risk": 7, "profit": 5, "brand": 6, "newbie": 6, "total": "中", "detail": "紧凑尺寸有一定市场需求（高度<35cm），但难以形成独立品类心智。适合作为主产品的附加卖点。"}, {"name": "露营便携手摇", "demand": 6, "comp": 5, "diff": 5, "supply": 9, "logistics": 10, "risk": 8, "profit": 4, "brand": 4, "newbie": 7, "total": "低", "detail": "已被Timemore C2/C3和1Zpresso等充分覆盖。差异空间小，利润薄。电动便携款更有前景。"}, {"name": "礼品型套装 (带壶等)", "demand": 7, "comp": 3, "diff": 4, "supply": 8, "logistics": 4, "risk": 5, "profit": 6, "brand": 3, "newbie": 6, "total": "低", "detail": "物流体积大（带壶等配件），FBA费用高。品牌建设困难，用户复购低。节日季爆发但持续性差。不建议优先。"}];
+let oppSortKey = 'total', oppSortAsc = true;
+function renderOppTable(data) {
+  const b = document.getElementById('oppBody');
+  b.innerHTML = data.map(r => {
+    const tagClass = r.total==='极高'?'tag-green':r.total==='高'?'tag-green':r.total==='中高'?'tag-blue':r.total==='中'?'tag-gray':'tag-red';
+    return `<tr onclick="showOppDetail('${r.name.replace(/'/g,"\\'")}','${r.detail.replace(/'/g,"\\'")}')" style="cursor:pointer;">
+      <td><strong>${r.name}</strong></td><td>${r.demand}</td><td>${r.comp}</td><td>${r.diff}</td>
+      <td>${r.supply}</td><td>${r.logistics}</td><td>${r.risk}</td><td>${r.profit}</td>
+      <td>${r.brand}</td><td>${r.newbie}</td><td><span class="tag ${tagClass}">${r.total}</span></td></tr>`;
+  }).join('');
+}
+function showOppDetail(name,detail){
+  const d=document.getElementById('oppDetail');
+  d.classList.remove('hidden');
+  d.innerHTML=`<h3>${name}</h3><p style="margin-top:8px;">${detail}</p>`;
+}
+function filterOppTable(){
+  const q=document.getElementById('oppSearch').value.toLowerCase();
+  renderOppTable(oppData.filter(r=>r.name.toLowerCase().includes(q)));
+}
+function sortOppTable(key){
+  const order={'极高':4,'高':3,'中高':2,'中':1,'低':0};
+  if(key==='total'){oppData.sort((a,b)=>(order[b.total]||0)-(order[a.total]||0));}
+  else if(key==='name'){oppData.sort((a,b)=>a.name.localeCompare(b.name,'zh'));}
+  else{oppData.sort((a,b)=>b[key]-a[key]);}
+  renderOppTable(oppData);
+}
+renderOppTable(oppData);
+
+/* ===== Params Table ===== */
+const paramData = [[1, "刀盘类型", "是", "决定风味走向（平刀高解析度，锥刀高醇厚度）", "高", "中", "意式偏锥刀/特制平刀，手冲偏平刀", "否"], [2, "刀盘尺寸", "是", "尺寸越大研磨越快，发热越小，风味更纯净", "极高", "高", "平刀至少54mm，主流64mm；锥刀38mm-48mm", "否"], [3, "刀盘材质及涂层", "是", "影响刀盘寿命、摩擦生热及切削效率", "高", "中", "优选高氮钢、钛镀层(TiN)或DLC涂层", "是（普通发黑冒充DLC）"], [4, "研磨档位数量", "否", "档位多不代表精度高，主要取决于螺纹螺距", "中", "高", "意式需无级调节或步距<15μm的微步进", "极易被夸大"], [5, "研磨粗细范围", "是", "决定产品兼容性（能否兼顾意式和法压）", "高", "极高", "必须能达到200微米以下的意式极细度", "是"], [6, "研磨均匀度", "是", "决定咖啡是否苦涩或酸涩，是核心表现", "核心", "极高", "颗粒分布(PSD)集中，无明显巨石或极细粉", "极易被夸大"], [7, "细粉比例", "是", "手冲中细粉过多会导致通道堵塞和极度苦涩", "高", "高", "细粉占比应低于10%", "是"], [8, "转速 RPM", "是", "高转速导致高噪音、高发热及高细粉率", "中", "高", "优选低转速（<800 RPM）或变频可调RPM", "是"], [9, "电机功率", "否", "单纯功率大无意义，核心是减速后的扭矩", "低", "中", "家用>150W即可，关键看电机类型", "是（虚标峰值功率）"], [10, "扭矩", "是", "决定研磨浅烘硬豆时是否会卡转停机", "高", "极高", "堵转扭矩必须足以应付极浅烘焙埃塞豆", "是"], [11, "豆仓容量", "否", "对于单剂量（Single Dose）玩法无实际意义", "低", "低", "单剂量机型30-50g即可", "否"], [12, "粉仓容量", "否", "盲摇杯尺寸更重要，需适配意式手柄", "低", "低", "58mm口径接粉杯为行业黄金标准", "否"], [13, "单次研磨量", "中", "影响单次冲煮的效率", "中", "低", "至少需满足20g（单份意式或手冲标准量）", "否"], [14, "研磨速度", "中", "过快易发热，过慢体验差", "中", "中", "1g-2g/秒为合理的家用速度", "是"], [15, "噪音分贝", "是", "直接影响清晨使用的家庭和谐", "高", "高", "空转<65dB，研磨坚硬豆子<80dB", "是（仅标空转噪音）"], [16, "残粉量", "是", "影响每次冲煮克重精准度和风味新鲜度", "极高", "极高", "总残粉<1g，交换残粉<0.1g为优秀", "极易被夸大"], [17, "静电控制", "是", "决定出粉口是否飞粉、结块及吧台卫生", "高", "高", "具备等离子发生器或有效物理去静电设计", "是"], [18, "防堵粉设计", "是", "决定连续研磨意式细粉时机器是否宕机", "高", "极高", "垂直出粉通道、去静电网、短路径设计", "是"], [19, "清洁方式", "是", "影响维护意愿，长期不洗会导致油脂酸败异味", "中", "高", "附带毛刷，结构上易于清理粉道死角", "否"], [20, "可拆卸刀盘", "是", "决定能否深度清洁且不改变原对刀零点", "高", "高", "支持免工具拆卸上刀盘或外刀盘", "否"], [21, "机身材质", "是", "影响质感与共振噪音（金属更稳、更静音）", "高", "中", "压铸铝合金或不锈钢优于工程塑料", "否"], [22, "产品重量", "中", "越重通常共振越小，便携款除外", "中", "低", "家用台式机>3kg为佳，便携机<800g", "否"], [23, "产品尺寸", "中", "影响能否放在吊柜下方的厨房台面", "中", "低", "高度最好控制在35cm以内", "否"], [24, "供电方式", "否", "除了便携机，家用台式机必然是交流电", "低", "低", "110V/220V符合目标国标准即可", "否"], [25, "电池容量", "中", "决定便携机的单次充电可用频次", "中", "中", "≥800mAh x2串联", "是"], [26, "续航次数", "中", "缓解便携用户的电量焦虑", "高", "中", "满电支持15g研磨20次以上", "是"], [27, "是否支持USB-C", "中", "决定差旅充电的通用性", "高", "中", "必须支持，最好兼容PD快充协议", "否"], [28, "安全锁", "中", "避免儿童误触或便携机在包内误启动", "中", "低", "物理按键锁或长按启动逻辑", "否"], [29, "自动停机", "是", "研磨完毕自动感知阻力下降并停机，提升体验", "高", "中", "基于电流感应或阻力感应的智能停机", "是"], [30, "屏幕显示", "否", "增加成本，容易损坏，且多为非必要信息", "低", "中", "不建议作为研发重点，极简操作更佳", "否"], [31, "定时研磨", "中", "商用机刚需，家用单剂量机型不需要", "低", "低", "若非按时间出粉的机型，则完全不需要", "否"], [32, "重量感应", "中", "极高端技术（GBW），入门中端机型易出故障", "高", "极高", "除非技术极度成熟，否则不要碰称重功能", "是"], [33, "防滑底座", "中", "防止研磨时机身位移和传递震动", "中", "低", "厚实的硅胶或橡胶避震脚垫", "否"], [34, "收纳设计", "否", "线缆收纳或手柄折叠（便携款）", "中", "低", "底部绕线盘或可折叠摇杆", "否"], [35, "包装体积", "否", "影响头程海运与FBA尾程派送成本", "中", "低", "在保证防震缓冲的前提下尽量紧凑", "否"]];
+function renderParamTable(data){
+  document.getElementById('paramBody').innerHTML=data.map(r=>{
+    const keyTag=r[2]==='是'?'<span class="tag tag-green">是</span>':r[2]==='否'?'<span class="tag tag-gray">否</span>':'<span class="tag tag-blue">中</span>';
+    const fakeTag=r[7].includes('极易')?'<span class="tag tag-red">'+r[7]+'</span>':r[7].includes('是')?'<span class="tag tag-orange">'+r[7]+'</span>':'<span class="tag tag-gray">'+r[7]+'</span>';
+    return `<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td>${keyTag}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td style="font-size:0.82rem;">${r[6]}</td><td>${fakeTag}</td></tr>`;
+  }).join('');
+}
+function filterParamTable(){
+  const q=document.getElementById('paramSearch').value.toLowerCase();
+  const kf=document.getElementById('paramKeyFilter').value;
+  const ff=document.getElementById('paramFakeFilter').value;
+  renderParamTable(paramData.filter(r=>{
+    if(q&&!r[1].toLowerCase().includes(q)&&!r[3].toLowerCase().includes(q))return false;
+    if(kf&&r[2]!==kf)return false;
+    if(ff==='yes'&&!r[7].includes('是')&&!r[7].includes('极易'))return false;
+    if(ff==='no'&&(r[7].includes('是')||r[7].includes('极易')))return false;
+    return true;
+  }));
+}
+renderParamTable(paramData);
+
+/* ===== Components Table ===== */
+const compData = [[1, "刀盘", "核心", "极高", "决定切割效率、PSD和风味呈现", "极高(15-30%)", "材质软易钝化、CNC公差大导致假磨", "CNC精度、硬度HRC>58、镀层真实性"], [2, "刀盘轴承", "核心", "极高", "直接决定主轴同心度，差→极高细粉", "高", "轴向与径向跳动大、轴承异响或生锈", "双轴承固定、千分表实测跳动量"], [3, "电机", "核心", "极高", "提供破碎扭矩，决定是否卡豆及发热", "高", "扭矩不足卡转、碳刷磨损快、高频噪音", "BLDC优先，测试浅烘硬豆连续研磨"], [4, "齿轮组/传动", "核心", "极高", "降速增扭核心，塑料齿轮易损坏", "高", "遇坚硬异物扫齿", "必须全金属齿轮箱或过载离合保护"], [5, "主控板", "重要", "中", "控制防卡死反转、过载断电、等离子", "中", "潮湿短路、过热保护阈值不当", "元器件品牌、三防漆涂层"], [6, "电池", "重要", "中", "仅便携款，决定续航与放电能力", "中", "鼓包、虚标容量、大电流放电弱", "UL/UN38.3认证、充放电循环实测"], [7, "充电接口", "重要", "低", "充电通用性与速度", "低", "插拔松动、虚焊无法充电", "Type-C焊接牢固、PD线材兼容性"], [8, "豆仓", "次要", "低", "承载咖啡豆，单剂量常带防跳豆拨片", "低", "坡度太平豆子下不去", "内壁倾斜角度陡峭、防静电材质"], [9, "粉仓/接粉杯", "次要", "低", "承接咖啡粉，转移到冲煮器具体验", "低", "强静电吸附杯壁、不配意式手柄", "磁吸定位、58mm口径适配"], [10, "粉道(Chute)", "核心", "高", "决定残粉量与飞粉状况", "中", "倾角不够/太长导致堆积死角", "垂直出粉、极短路径、内壁光滑"], [11, "调节环", "重要", "高", "用户调节刻度的手感反馈", "中", "螺纹松动震动时跑刻度", "螺纹公差、阻尼手感、锁定机制"], [12, "研磨刻度盘", "重要", "中", "视觉指示，日常记录配方便利性", "低", "标识模糊、分区不清晰", "激光镭雕或高对比度丝印"], [13, "外壳", "次要", "中", "提供刚性支撑，减轻共振噪音", "中", "廉价塑料共振噪音大、接缝不齐", "金属压铸件占比、表面处理工艺"], [14, "底座", "次要", "低", "重心稳定作用", "低", "底座过轻按开关时倾倒", "内部配重铁块、整体重心分布"], [15, "防滑垫", "次要", "低", "减震抗移位", "极低", "橡胶老化发硬发粘", "硅胶材质、足够厚度抓地力"], [16, "清洁刷", "次要", "低", "日常维护体验", "极低", "掉毛严重、刷毛过软", "猪鬃毛或高硬度尼龙毛"], [17, "密封圈", "重要", "中", "气吹密封性，防粉尘外溢", "低", "老化开裂、密封不严漏气", "硅胶耐疲劳测试、气密性实测"], [18, "安全锁结构", "重要", "中", "防止儿童误触启动", "低", "逻辑复杂阻碍正常使用", "微动开关或长按解锁合理性"], [19, "显示屏", "次要", "低", "提示电量或研磨时间", "中", "高温高湿进水汽、背光不均", "LCD/OLED密封性、可视角度"], [20, "按键", "次要", "低", "交互入口", "低", "回弹无力、寿命短、位置反人类", "10万次按压寿命、防水防粉尘"], [21, "包装材料", "次要", "中", "防止海运跌落震歪刀盘偏心", "低", "无珍珠棉支撑", "EPE全包裹、ISTA 3A跌落测试"], [22, "说明书", "次要", "低", "降低客服咨询和误操作差评", "低", "缺刻度建议、拆解步骤不清", "图文教程、建议刻度基准"], [23, "配件包", "次要", "低", "提升开箱惊喜感", "中", "配件劣质拉低形象", "气吹、RDT喷壶、替换垫片"]];
+function renderCompTable(){
+  document.getElementById('compBody').innerHTML=compData.map(r=>{
+    const impTag=r[3]==='极高'?'tag-red':r[3]==='高'?'tag-orange':'tag-gray';
+    return `<tr><td>${r[0]}</td><td><strong>${r[1]}</strong></td><td>${r[2]}</td><td><span class="tag ${impTag}">${r[3]}</span></td><td style="font-size:0.82rem;">${r[4]}</td><td>${r[5]}</td><td style="font-size:0.82rem;">${r[6]}</td><td style="font-size:0.82rem;">${r[7]}</td></tr>`;
+  }).join('');
+}
+renderCompTable();
+
+/* ===== Competitors Cards ===== */
+const competitorData = [{"name": "Baratza Encore", "position": "经典家用入门级全能磨豆机", "price": "~$150", "priceRange": "mid", "burr": "40mm不锈钢锥刀，40档阶梯式", "target": "新手/预算有限手冲用户", "pros": "皮实耐用、客服出色、维修配件极易购买", "cons": "高频刺耳塑料共振噪音、细粉多导致手冲苦涩、完全无法研磨意式（ESP版刻度漂移）", "learn": "学习其易于拆解维修的模块化理念", "avoid": "落后的塑料齿轮减速箱容易扫齿", "ref": "有条件", "logic": "多年口碑积累的信任壁垒，但产品力已落后时代"}, {"name": "Fellow Opus", "position": "兼顾意式手冲的高颜值入门机", "price": "~$195", "priceRange": "mid", "burr": "40mm六星锥刀，内外双重调节环", "target": "追求颜值的入门用户", "pros": "工业设计极佳、声音相对安静", "cons": "残粉量极大(1-3g)、微调反人类（需拆料斗+数学计算）、防静电需频繁清理否则完全失效", "learn": "外观设计和品牌营销极佳", "avoid": "内部粉道和微调工程设计绝对要避免", "ref": "有条件", "logic": "品牌溢价+设计驱动，但工程能力不足"}, {"name": "Fellow Ode Gen 2", "position": "专注手冲的中高端家用平刀机", "price": "~$345", "priceRange": "high", "burr": "64mm平刀，自动停机，等离子防静电针", "target": "手冲/滴滤专属用户", "pros": "Gen2解决初代静电和磨不细痛点、工作流极其优雅顺畅", "cons": "豆仓坡度不够，大颗粒浅烘豆下落不畅需手拍", "learn": "等离子防静电、磁吸粉杯交互、果断舍弃意式的定位", "avoid": "豆仓坡度设计", "ref": "极高", "logic": "教科书级别的垂直细分产品定义"}, {"name": "Timemore Chestnut/Sculptor", "position": "C2/C3极致性价比入门手摇；Sculptor发烧友平刀电动", "price": "$30-$400", "priceRange": "mid", "burr": "Chestnut:不锈钢锥刀; Sculptor:专利涡轮平刀", "target": "入门手摇/发烧友", "pros": "C2/C3铝合金+不锈钢磨芯降维打击Hario; Sculptor无刷电机极致风味", "cons": "Sculptor预售发货极慢、早期批次按键手感不佳", "learn": "全金属机身高级感、Kickstarter众筹策略", "avoid": "过慢的发货节奏", "ref": "极高", "logic": "供应链成本优势+众筹营销打法"}, {"name": "1Zpresso K-Ultra/ZP6", "position": "手摇旗舰性能产品", "price": "$150-$250", "priceRange": "mid", "burr": "高精度CNC不锈钢/钛镀层锥刀", "target": "追求极致风味的发烧友", "pros": "ZP6手冲茶感极致、K-Ultra全能性和交互手感无可挑剔、磁吸粉杯", "cons": "体积较大、重量过重不适合便携", "learn": "外部调节环段落感(Click)和磁吸交互体验", "avoid": "过大过重的体积", "ref": "极高", "logic": "极致CNC金属加工+精密调节体验建立溢价"}, {"name": "Comandante C40", "position": "手冲赛事信仰级手摇", "price": "$250+", "priceRange": "high", "burr": "高氮钢刀盘", "target": "手冲赛事选手/信仰用户", "pros": "德国制造信仰、研磨分布极佳", "cons": "价格昂贵、底部内部调节不便、品牌因专利诉讼引发反感", "learn": "高氮钢材质硬化工艺", "avoid": "老旧的产品形态和底部调节", "ref": "有条件", "logic": "产地信仰+赛事背书，性价比已被中国供应链超越"}, {"name": "Hario Skerton", "position": "曾经的新手入门标配", "price": "<$40", "priceRange": "low", "burr": "陶瓷锥刀，玻璃底罐", "target": "极度预算敏感新手", "pros": "价格极低", "cons": "研磨极耗时、中轴无固定晃动严重、粗细极度不均（巨石+细粉）", "learn": "无", "avoid": "陶瓷芯无轴承固定产品绝对不要开发", "ref": "不建议", "logic": "时代眼泪，技术路线已完全淘汰"}, {"name": "Breville Smart Grinder Pro", "position": "家庭一体化咖啡体验", "price": "~$200", "priceRange": "mid", "burr": "锥刀，数字屏幕按时间定量出粉", "target": "搭配Breville意式机的家庭用户", "pros": "界面友好、操作直观、杯量预设丰富", "cons": "残粉严重、细粉偏多、浅烘硬豆电机卡死、定时随豆量减少变不准", "learn": "UI交互界面优秀", "avoid": "作为单品磨豆机核心竞争力不足", "ref": "有条件", "logic": "生态绑定（与同品牌咖啡机配套）"}, {"name": "OXO Brew Conical", "position": "追求一键出粉的日常美式/法压用户", "price": "~$100", "priceRange": "mid", "burr": "锥刀，一体化电子秤(GBW)", "target": "日常美式滴滤/法压壶用户", "pros": "按克重研磨方便", "cons": "防静电极差满台面粉末、细粉超标不适合手冲", "learn": "按重量研磨(GBW)概念吸引力", "avoid": "GBW称重模块抗震要求极高", "ref": "有条件", "logic": "便利性取胜但品质不足"}, {"name": "KitchenAid/Cuisinart Burr", "position": "传统美系小家电", "price": "$50-$100", "priceRange": "low", "burr": "Cuisinart:假平刀(铁疙瘩); KitchenAid:落后锥刀", "target": "品牌忠诚的美国家庭", "pros": "品牌知名度", "cons": "Cuisinart噪音如喷气机起飞、极易因难吃和噪音退货、研磨素质落后", "learn": "壳子和品牌logo以外无借鉴意义", "avoid": "全部内部结构", "ref": "不建议", "logic": "品牌惯性，无产品力"}, {"name": "Varia VS3", "position": "单剂量意式/手冲全能高颜值锥刀", "price": "~$300", "priceRange": "high", "burr": "38mm锥刀，航空铝一体压铸", "target": "追求颜值的Prosumer", "pros": "航空铝压铸机身极美、Gen2全金属齿轮箱", "cons": "Gen1塑料齿轮大面积损坏、38mm锥刀磨意式近40秒", "learn": "金属质感与工业设计契合家居的视觉差异化", "avoid": "38mm小刀盘导致研磨过慢", "ref": "有条件", "logic": "视觉差异化成功但核心性能有妥协"}, {"name": "DF64 (Turin/G-Iota)", "position": "64mm平刀单剂量性价比之王", "price": "$350-$400", "priceRange": "high", "burr": "64mm平刀，支持更换SSP刀盘，附带气吹", "target": "追求高性价比的发烧友", "pros": "极低价格提供高水准风味解析度", "cons": "品控极不稳定(抽盲盒)、出厂对刀极差需自行Shimming、电源键位置反人类、字体排版丑", "learn": "64mm平刀生态+SSP可换刀盘极具吸引力", "avoid": "品控、对刀和静电痛点", "ref": "极高", "logic": "精准切中'高端平刀价格虚高'痛点，大力出奇迹"}, {"name": "Kingrinder(汉匠)K6等", "position": "1Zpresso平替手摇", "price": "~$100", "priceRange": "mid", "burr": "外部调节，不锈钢锥刀", "target": "高性价比手摇用户", "pros": "$100提供外部调节和优异研磨素质", "cons": "整体重量过大、握持感略显粗笨", "learn": "极致性价比策略", "avoid": "过大过重的手感", "ref": "有条件", "logic": "平替策略有效但品牌天花板低"}];
+function renderCompetitors(data){
+  document.getElementById('compCards').innerHTML=data.map(c=>{
+    const refTag=c.ref==='极高'?'tag-green':c.ref==='有条件'?'tag-blue':'tag-red';
+    return `<div class="card" data-ref="${c.ref}" data-price="${c.priceRange}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">${c.name}</h3><span class="tag ${refTag}">借鉴: ${c.ref}</span>
+      </div>
+      <p style="font-size:0.85rem;margin:6px 0;color:var(--gray-500);">${c.position} · ${c.price}</p>
+      <p style="font-size:0.82rem;"><strong>刀盘/配置：</strong>${c.burr}</p>
+      <p style="font-size:0.82rem;"><strong>目标用户：</strong>${c.target}</p>
+      <details style="margin:8px 0;"><summary style="font-size:0.85rem;padding:8px 12px;">👍 好评 / 👎 差评 / 💡 借鉴</summary>
+        <div class="details-body">
+          <p style="font-size:0.82rem;"><strong style="color:var(--green-500);">好评：</strong>${c.pros}</p>
+          <p style="font-size:0.82rem;margin-top:6px;"><strong style="color:var(--red-500);">差评：</strong>${c.cons}</p>
+          <p style="font-size:0.82rem;margin-top:6px;"><strong style="color:var(--blue-500);">可借鉴：</strong>${c.learn}</p>
+          <p style="font-size:0.82rem;margin-top:6px;"><strong style="color:var(--orange-500);">不模仿：</strong>${c.avoid}</p>
+          <p style="font-size:0.82rem;margin-top:6px;"><strong>底层逻辑：</strong>${c.logic}</p>
+        </div>
+      </details>
+    </div>`;
+  }).join('');
+}
+function filterCompetitors(){
+  const q=document.getElementById('compSearchInput').value.toLowerCase();
+  const rf=document.getElementById('compRefFilter').value;
+  const pf=document.getElementById('compPriceFilter').value;
+  renderCompetitors(competitorData.filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q))return false;
+    if(rf==='极高'&&c.ref!=='极高')return false;
+    if(rf==='有条件'&&c.ref!=='有条件')return false;
+    if(rf==='不建议'&&c.ref!=='不建议')return false;
+    if(pf&&c.priceRange!==pf)return false;
+    return true;
+  }));
+}
+renderCompetitors(competitorData);
+
+/* ===== Supplier Checklist ===== */
+function updateSupplierProgress(){
+  const checks=document.querySelectorAll('#supplierChecklist input[type=checkbox]');
+  const done=[...checks].filter(c=>c.checked).length;
+  document.getElementById('supplierProgressText').textContent=`完成进度: ${done} / ${checks.length}`;
+  document.getElementById('supplierProgressFill').style.width=`${(done/checks.length*100).toFixed(0)}%`;
+}
+function copySupplierQuestions(){
+  const items=[
+    "1. 刀盘来源: 核心刀盘是自己CNC还是外购？HRC标准？",
+    "2. 主轴公差: 径向跳动能否控制在0.02mm以内？",
+    "3. 齿轮箱: 全金属还是混用塑料？是否有过载离合？",
+    "4. 等离子发生器: 寿命多久？是否经过深烘出油豆验证？",
+    "5. 代工经验: 是否有Breville/Delonghi/Fellow等代工经验？",
+    "6. 食品认证: 食品接触面是否通过FDA/LFGB，提供SGS/TUV报告？",
+    "7. 噪音限值: 大货空转噪音不高于封样3dB？",
+    "8. 包装测试: 是否通过ISTA 3A跌落振动测试？",
+    "9. 退货责任: 核心零部件批量退货(>3%)如何承担？",
+    "10. CNC车间: 是否自主CNC车间？",
+    "11. 检测设备: 有声学实验室和三坐标测量仪？",
+    "12. 封样验货: 是否接受严格封样和第三方拆机验货？"
+  ].join('\n');
+  navigator.clipboard.writeText(items).then(()=>alert('供应商提问清单已复制到剪贴板！'));
+}
+
+/* ===== Testing Checklist ===== */
+function updateTestProgress(){
+  const checks=document.querySelectorAll('#testChecklist input[type=checkbox]');
+  const done=[...checks].filter(c=>c.checked).length;
+  document.getElementById('testProgressText').textContent=`测试完成度: ${done} / ${checks.length}`;
+  document.getElementById('testProgressFill').style.width=`${(done/checks.length*100).toFixed(0)}%`;
+}
+
+/* ===== Copy Spec ===== */
+function copySpec(){
+  const rows=document.querySelectorAll('#specBlueprint table tbody tr');
+  const text=[...rows].map(r=>{
+    const cells=r.querySelectorAll('td');
+    return cells[0].textContent.trim()+': '+cells[1].textContent.trim();
+  }).join('\n');
+  navigator.clipboard.writeText(text).then(()=>alert('推荐配置已复制到剪贴板！'));
+}
+
+/* ===== Global Search ===== */
+function globalSearchFn(q){
+  if(!q){document.querySelectorAll('.search-highlight').forEach(el=>{el.outerHTML=el.textContent;});return;}
+  // Simple: scroll to first match
+  const all=document.querySelectorAll('section');
+  for(const sec of all){
+    if(sec.textContent.toLowerCase().includes(q.toLowerCase())){
+      sec.scrollIntoView({behavior:'smooth',block:'start'});
+      break;
+    }
+  }
+}
+
+/* ===== Raw Report Toggle ===== */
+function toggleRawReport(){
+  const el=document.getElementById('rawReportContent');
+  const btn=document.getElementById('rawToggleBtn');
+  if(el.classList.contains('hidden')){el.classList.remove('hidden');btn.textContent='收起原始报告';}
+  else{el.classList.add('hidden');btn.textContent='展开原始报告';}
+}
+</script>
+
+<footer style="background:var(--coffee-900);color:var(--coffee-300);padding:32px 0;text-align:center;font-size:0.82rem;">
+<div class="container">
+  <p>咖啡磨豆器选品决策报告 · 基于全球市场深度研究</p>
+  <p style="margin-top:6px;color:var(--coffee-500);">数据来源：Dataintelo · Reddit · Amazon · YouTube 权威评测 · 供应链实地调研</p>
+</div>
+</footer>
+</body></html>
